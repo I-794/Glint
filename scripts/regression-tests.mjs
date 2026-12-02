@@ -35,6 +35,7 @@ import { generateKeyPairSync, createSign } from 'node:crypto';
 import aiTextRoute from '../api/ai-text.js';
 import imageGenerateRoute from '../api/image-generate.js';
 import { join as waitlistJoin, exportList as waitlistExport, cleanEmail, WAITLIST_PREFIX } from '../api/_waitlist.js';
+import { readCheckoutReturn, isSessionId } from '../src/features/checkout-return.js';
 import { LIMITS, newShareId, isShareId, isAssetName, shareKey, verifyKey, base64url, normalizeManifest, manifestAssets, describeShare, planUploads, isExpired, EXPIRY } from '../src/share/share-core.js';
 
 function mockRes() {
@@ -1423,6 +1424,47 @@ async function testHostedAiIsMetered() {
 
 // Glint Pro billing: checkout, the return from checkout, the webhook and the
 // billing portal, against a stand-in for Stripe's API.
+// A paid checkout must be confirmed even when this browser has no saved copy
+// of it (another browser, cleared storage, private mode): the session id in
+// the return address wins, the saved copy is only the fallback.
+function testCheckoutReturnNeedsNoSavedCopy() {
+  const ID = 'cs_test_a1B2c3D4e5F6';
+  const SAVED = { id: 'cs_test_savedSaved99', at: Date.now() };
+  // The bug: success with nothing saved used to be dropped without a word.
+  let back = readCheckoutReturn(`#pro=success&session_id=${ID}`, '', null);
+  assert.equal(back.sessionId, ID);
+  assert.equal(back.cameBack, true);
+  assert.equal(back.fromSaved, false);
+  assert.equal(back.clean, true);
+  // The address wins over a stale saved checkout from an earlier attempt.
+  assert.equal(readCheckoutReturn(`#pro=success&session_id=${ID}`, '', SAVED).sessionId, ID);
+  // An older return address without the id falls back to the saved copy.
+  back = readCheckoutReturn('#pro=success', '', SAVED);
+  assert.equal(back.sessionId, SAVED.id);
+  assert.equal(back.fromSaved, true);
+  // Neither: still a success the panel has to answer, with nothing to confirm.
+  back = readCheckoutReturn('#pro=success', '', null);
+  assert.equal(back.cameBack, true);
+  assert.equal(back.sessionId, null);
+  // Stripe's placeholder left unfilled, or junk, is never sent to the server.
+  assert.equal(readCheckoutReturn('#pro=success&session_id={CHECKOUT_SESSION_ID}', '', null).sessionId, null);
+  assert.equal(readCheckoutReturn('#pro=success&session_id=cs_test_x/../y', '', null).sessionId, null);
+  // The query string still works.
+  assert.equal(readCheckoutReturn('', `?pro=success&session_id=${ID}`, null).sessionId, ID);
+  // Cancel confirms nothing, even with a saved copy.
+  back = readCheckoutReturn('#pro=cancel', '', SAVED);
+  assert.equal(back.result, 'cancel');
+  assert.equal(back.sessionId, null);
+  // A plain visit: only the saved copy is checked quietly; the address is left alone.
+  back = readCheckoutReturn('', '', SAVED);
+  assert.equal(back.cameBack, false);
+  assert.equal(back.sessionId, SAVED.id);
+  assert.equal(back.clean, false);
+  assert.equal(readCheckoutReturn('#pro=nonsense', '', null).result, null);
+  assert.equal(isSessionId(ID), true);
+  assert.equal(isSessionId('pi_123'), false);
+}
+
 async function testBillingRoutes() {
   const saved = { ...process.env };
   const realFetch = globalThis.fetch;
@@ -1500,7 +1542,7 @@ async function testBillingRoutes() {
     assert.equal(call.form['managed_payments[enabled]'], 'true');
     assert.equal(call.form.client_reference_id, USER);
     assert.equal(call.form['subscription_data[metadata][glint_user]'], USER);
-    assert.equal(call.form.success_url, 'https://glint.test/editor/#pro=success');
+    assert.equal(call.form.success_url, 'https://glint.test/editor/#pro=success&session_id={CHECKOUT_SESSION_ID}');
     assert.ok(started.body.id.startsWith('cs_test_'));
     assert.equal(call.form.customer, undefined);
     for (const banned of ['automatic_tax[enabled]', 'payment_method_types[0]', 'tax_id_collection[enabled]']) assert.equal(call.form[banned], undefined);
@@ -1631,6 +1673,7 @@ const tests = [
   testShareRoutesRoundTrip,
   testWaitlistRoutes,
   testHostedAiIsMetered,
+  testCheckoutReturnNeedsNoSavedCopy,
   testBillingRoutes
 ];
 

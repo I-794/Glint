@@ -6,6 +6,7 @@
 import { getUser, isConfigured, openSignIn, openUserProfile, signOut, onAuthChange } from './auth.js';
 import { getAccount, onAccountChange, refreshAccount, hasOwnKey, resetDay, startCheckout, openBillingPortal, confirmCheckout, pendingCheckout, forgetCheckout } from './account.js';
 import { showNotification } from '../ui/notification.js';
+import { readCheckoutReturn } from './checkout-return.js';
 
 let dlg = null;
 let body = null;
@@ -202,40 +203,56 @@ export function openAccountPanel() {
   if (isConfigured()) refreshAccount();
 }
 
-// Back from Stripe's checkout. The address says how it went (#pro=success or
-// #pro=cancel) and this browser remembers which checkout it started, so the
-// server can read the result from Stripe at once. A checkout that was started
-// and never seen to finish (the tab was closed, the return landed elsewhere)
-// is checked quietly the next time the editor opens.
+// Back from Stripe's checkout. The address says how it went and which
+// checkout it was (#pro=success&session_id=cs_..., or #pro=cancel), so the
+// server can read the result from Stripe at once. This browser also remembers
+// the checkout it started; that copy is only a fallback, because the person
+// may come back in another browser, after clearing storage, or in private
+// mode. A checkout that was started and never seen to finish (the tab was
+// closed, the return landed elsewhere) is checked quietly the next time the
+// editor opens.
+function welcomeToPro() {
+  forgetCheckout();
+  welcome = true;
+  showNotification('Welcome to Glint Pro.', 'success', { duration: 7000 });
+  openAccountPanel();
+}
+
 function handleCheckoutReturn() {
-  const fromHash = new URLSearchParams(window.location.hash.replace(/^#/, ''));
-  const fromQuery = new URLSearchParams(window.location.search);
-  const result = fromHash.get('pro') || fromQuery.get('pro');
-  if (result) {
+  const saved = pendingCheckout();
+  const back = readCheckoutReturn(window.location.hash, window.location.search, saved);
+  if (back.clean) {
     // Clean the address at once, so a reload never repeats this.
-    fromQuery.delete('pro');
-    fromQuery.delete('session_id');
-    const rest = fromQuery.toString();
+    const query = new URLSearchParams(window.location.search);
+    query.delete('pro');
+    query.delete('session_id');
+    const rest = query.toString();
     window.history.replaceState(null, '', window.location.pathname + (rest ? `?${rest}` : ''));
   }
-  const saved = pendingCheckout();
-  if (result === 'cancel') { forgetCheckout(); return; }
-  if (!saved) return;
-  const cameBack = result === 'success';
+  if (back.result === 'cancel') { forgetCheckout(); return; }
+  if (!back.sessionId && !back.cameBack) return;
   let done = false;
   // Wait for sign-in to settle: the server only confirms for the buyer.
   onAuthChange(async (user) => {
     if (done || !user) return;
     done = true;
-    const outcome = await confirmCheckout(saved.id);
+    if (!back.sessionId) {
+      // Back from a paid checkout with no id to confirm (an older return
+      // address and no saved copy). The webhook still records the payment, so
+      // look at the plan, and never leave the person wondering.
+      await refreshAccount();
+      const usage = getAccount().usage;
+      if (usage && usage.plan === 'pro') { welcomeToPro(); return; }
+      showNotification('Thanks. Your payment is still being confirmed; your plan updates as soon as it is.', 'info', { duration: 9000 });
+      setTimeout(() => refreshAccount(), 6000);
+      return;
+    }
+    const outcome = await confirmCheckout(back.sessionId);
     if (outcome === 'pro') {
-      forgetCheckout();
-      welcome = true;
-      showNotification('Welcome to Glint Pro.', 'success', { duration: 7000 });
-      openAccountPanel();
-    } else if (!cameBack) {
+      welcomeToPro();
+    } else if (!back.cameBack) {
       // Never finished, as far as Stripe knows. Stop asking after an hour.
-      if (Date.now() - saved.at > 3600 * 1000) forgetCheckout();
+      if (saved && Date.now() - saved.at > 3600 * 1000) forgetCheckout();
     } else if (outcome === 'pending') {
       showNotification('Thanks. Your payment is still being confirmed; your plan updates as soon as it is.', 'info', { duration: 9000 });
       setTimeout(() => refreshAccount(), 6000);
