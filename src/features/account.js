@@ -171,7 +171,7 @@ export async function openBillingPortal() {
   return false;
 }
 
-// Back from checkout with ?pro=success&session_id=...: have the server read
+// Back from checkout with #pro=success&session_id=...: have the server read
 // the result from Stripe so the plan is right at once, without waiting for
 // the webhook. Resolves to 'pro', 'pending' or 'failed'.
 export async function confirmCheckout(sessionId) {

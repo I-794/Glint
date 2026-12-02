@@ -214,10 +214,13 @@ export async function checkout(req, res) {
       client_reference_id: user.id,
       'metadata[glint_user]': user.id,
       'subscription_data[metadata][glint_user]': user.id,
-      // The result rides in the fragment, and the editor remembers the session
-      // id itself: a query string would miss the service worker's cached editor
-      // page and land a returning visitor on the homepage instead.
-      success_url: `${origin}/editor/#pro=success`,
+      // The result and the session id ride in the fragment: a query string
+      // would miss the service worker's cached editor page and land a
+      // returning visitor on the homepage instead. Stripe fills in
+      // {CHECKOUT_SESSION_ID}, so the editor can confirm the payment even when
+      // it has no saved copy of the checkout (another browser, cleared
+      // storage, private mode).
+      success_url: `${origin}/editor/#pro=success&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/editor/#pro=cancel`,
     };
     if (cfg.managed) params['managed_payments[enabled]'] = 'true';
