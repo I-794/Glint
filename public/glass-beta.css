@@ -1,30 +1,21 @@
-/* Beta spike: the homepage nav as a floating pane of liquid glass.
-   The glass is drawn by liquidGL (MIT, vendored in /vendor/liquidgl/). It is a
-   WebGL approximation of the Apple material, not an official one.
-
+/* Beta: the homepage nav as a floating glass pill, plain CSS backdrop blur.
    Every rule is scoped to html.glass-on, which glass-beta.js sets only on wide
-   screens, when transparency is allowed and a GPU context exists. Without it the
-   normal nav in site.css is what people see. html.glass-live is added once the
-   lens has drawn its first frame; until then, and if the library never loads,
-   the pill keeps a plain CSS blur. */
+   screens when transparency is allowed. Without it the normal nav in site.css is
+   what people see. */
 
 /* The nav becomes a floating pill. Buttons and chips are pills on this site;
    cards keep --r-card. */
 .glass-on nav {
     top: 14px; height: 60px; width: min(1120px, calc(100% - 32px)); margin-inline: auto;
     border-radius: var(--r-pill); border: 0;
+    backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%);
 }
 .glass-on nav,
 .glass-on nav.scrolled,
 .glass-on nav:has(.nav-item.open) { background: rgba(13, 13, 15, 0.66); }
-.glass-live nav,
-.glass-live nav.scrolled,
-.glass-live nav:has(.nav-item.open) { background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; }
 
-/* The lens. liquidGL draws into a canvas it adds to the nav; this element only
-   gives it a box and a radius. The rim is a plain inset line on the nav, so the
-   pill still has an edge where the page behind it is flat graphite. */
-.glass-on .nav-glass { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+/* The rim: a plain inset line, so the pill still has an edge where the page
+   behind it is flat graphite. */
 .glass-on nav::after {
     content: ''; position: absolute; inset: 0; z-index: 2; border-radius: inherit; pointer-events: none;
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.13), inset 0 1px 0 rgba(255, 255, 255, 0.2);
