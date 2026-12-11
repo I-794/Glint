@@ -1,24 +1,13 @@
-// v13.5 — Studio workspace navigation.  (v20.1 — explicit grouping + collapsible)
-//
-// The left sidebar is an icon rail + a single contextual panel: each rail tab
-// reveals only its group of panels. Grouping now comes from each section's
-// explicit data-group attribute (set in editor/index.html); a title-substring
-// fallback remains so a section is never orphaned. Sections are collapsible: the
-// title row toggles its body, and the open/closed state persists per section.
-// Every element ID stays put, so feature wiring is unaffected.
-//
-// On narrow screens grouping is disabled (all panels show in one scroll).
-//
-// v35 — Simple mode (ui-mode.js) narrows each panel to the sections tagged
-// data-simple in editor/index.html; a footer button lists what Pro adds.
-// revealSection() lets code that jumps to a Pro section show it anyway.
-
-const NARROW = 860;
+// The floating toolbar and mobile sheet share one inspector. Existing feature
+// bindings stay on the original controls as groups are revealed or collapsed.
+// Explicit jumps can open an advanced tool even with the compact filter on.
 const PHONE = 767;   // v23 — at/below this the Mobile Studio dock+sheet take over
 const ACTIVE_KEY = 'glint_studio_group';
 const COLLAPSE_KEY = 'glint_section_collapsed';
 
 const TABS = [
+  { id: 'design', label: 'Design' },
+  { id: 'layers', label: 'Layers' },
   { id: 'import', label: 'Import' },
   { id: 'adjust', label: 'Adjust' },
   { id: 'background', label: 'Background' },
@@ -55,7 +44,7 @@ function saveCollapsed(map) {
   try { localStorage.setItem(COLLAPSE_KEY, JSON.stringify(map)); } catch (e) {}
 }
 
-let active = 'import';
+let active = 'design';
 let sections = [];
 let simpleOnly = false;
 // Pro sections opened on purpose while in Simple mode (key prompts, Cmd-K).
@@ -65,23 +54,12 @@ function inTier(el) {
   return !simpleOnly || el.hasAttribute('data-simple') || peeked.has(el);
 }
 
-function isNarrow() { return window.innerWidth <= NARROW; }
 export function isPhone() { return window.innerWidth <= PHONE; }
 
 function apply() {
-  const narrow = isNarrow();
-  const rail = document.getElementById('tool-rail');
-  const header = document.getElementById('panel-header');
-  if (rail) rail.style.display = narrow ? 'none' : '';
-  if (header) header.style.display = narrow ? 'none' : '';
-
-  // Desktop groups by the active tab. The 768–860 tablet band shows everything
-  // in one scroll (the rail is hidden there). On phones (<=767) the Mobile
-  // Studio bottom dock drives the active group, so we group again — only the
-  // active group's sections are shown in the bottom sheet.
-  const grouped = !narrow || isPhone();
+  const narrow = isPhone();
   sections.forEach(({ el, group, titleEl, redundant }) => {
-    el.style.display = (grouped ? group === active : true) && inTier(el) ? '' : 'none';
+    el.style.display = group === active && inTier(el) ? '' : 'none';
     // Hide a panel's own title when it just repeats the group name (wide only).
     if (redundant && titleEl) {
       titleEl.style.display = narrow ? '' : 'none';
@@ -91,19 +69,22 @@ function apply() {
     }
   });
 
-  document.querySelectorAll('.rail-btn').forEach(b =>
-    b.classList.toggle('active', b.dataset.group === active));
+  document.body.dataset.panel = active;
+  document.querySelectorAll('.rail-btn, .mdock-btn, #layers-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.group === active);
+    b.setAttribute('aria-pressed', String(b.dataset.group === active));
+  });
   const titleEl = document.getElementById('panel-title');
   if (titleEl) titleEl.textContent = (TABS.find(t => t.id === active) || {}).label || '';
-  renderMoreFooter(grouped);
+  renderMoreFooter();
 }
 
 // v35 — Simple mode footer: "N more tools in Pro mode" with their names.
-function renderMoreFooter(grouped) {
+function renderMoreFooter() {
   const foot = document.getElementById('simple-more');
   if (!foot) return;
   const hidden = simpleOnly
-    ? sections.filter(s => !inTier(s.el) && (!grouped || s.group === active))
+    ? sections.filter(s => !inTier(s.el) && s.group === active)
     : [];
   foot.style.display = hidden.length ? '' : 'none';
   if (!hidden.length) return;
@@ -111,7 +92,7 @@ function renderMoreFooter(grouped) {
   const names = hidden.map(s => ((s.titleEl && s.titleEl.firstChild && s.titleEl.firstChild.textContent) || '')
     .replace(/[^\w&/ .-]/g, '').trim()).filter(Boolean);
   foot.querySelector('.simple-more-title').textContent =
-    `${hidden.length} more tool${hidden.length === 1 ? '' : 's'} in Pro mode`;
+    `${hidden.length} more tool${hidden.length === 1 ? '' : 's'}`;
   foot.querySelector('.simple-more-list').textContent = names.join(' · ');
 }
 
@@ -137,6 +118,7 @@ export function revealSection(node) {
 export function setGroup(id) {
   if (!TABS.some(t => t.id === id)) return;
   active = id;
+  if (active === 'layers') document.dispatchEvent(new Event('glint:layers-open'));
   try { localStorage.setItem(ACTIVE_KEY, id); } catch (e) {}
   const sidebar = document.querySelector('.sidebar');
   if (sidebar) sidebar.scrollTop = 0;
@@ -160,7 +142,7 @@ export function bindStudioNav() {
     // Collapsible: the title row toggles the section body. Persist per section.
     if (titleEl) {
       const key = norm(title) || group;
-      if (collapsed[key]) el.classList.add('collapsed');
+      if (collapsed[key] ?? !el.hasAttribute('data-simple')) el.classList.add('collapsed');
       titleEl.setAttribute('role', 'button');
       titleEl.setAttribute('tabindex', '0');
       titleEl.setAttribute('aria-expanded', String(!el.classList.contains('collapsed')));
@@ -168,7 +150,7 @@ export function bindStudioNav() {
         const now = el.classList.toggle('collapsed');
         titleEl.setAttribute('aria-expanded', String(!now));
         const map = loadCollapsed();
-        if (now) map[key] = true; else delete map[key];
+        map[key] = now;
         saveCollapsed(map);
       };
       titleEl.addEventListener('click', toggle);
@@ -182,8 +164,9 @@ export function bindStudioNav() {
   const header = document.createElement('div');
   header.className = 'panel-header';
   header.id = 'panel-header';
-  header.innerHTML = '<h2 id="panel-title">Import</h2>';
+  header.innerHTML = '<h2 id="panel-title">Design</h2><button id="layers-btn" data-group="layers"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>Layers</button>';
   sidebar.prepend(header);
+  header.querySelector('button').onclick = () => setGroup(active === 'layers' ? 'design' : 'layers');
 
   const foot = document.createElement('div');
   foot.className = 'simple-more';
@@ -191,17 +174,26 @@ export function bindStudioNav() {
   foot.style.display = 'none';
   foot.innerHTML = '<button type="button" class="simple-more-btn">' +
     '<span class="simple-more-title"></span><span class="simple-more-list"></span>' +
-    '<span class="simple-more-cta">Switch to Pro</span></button>';
-  foot.querySelector('button').addEventListener('click', () => window.__setUiMode?.('pro'));
+    '<span class="simple-more-cta">Show more</span></button>';
+  // Reveal only this group's advanced sections. The saved Simple/Pro
+  // preference and the other inspector groups are left alone.
+  foot.querySelector('button').addEventListener('click', () => {
+    const extra = sections.filter(s => s.group === active && !inTier(s.el));
+    extra.forEach(s => peeked.add(s.el));
+    apply();
+    extra[0]?.el.scrollIntoView({ block: 'start' });
+    extra[0]?.titleEl?.focus({ preventScroll: true });
+  });
   sidebar.appendChild(foot);
 
   document.querySelectorAll('.rail-btn').forEach(b =>
     b.addEventListener('click', () => setGroup(b.dataset.group)));
 
   active = (() => {
-    try { return localStorage.getItem(ACTIVE_KEY) || 'import'; } catch (e) { return 'import'; }
+    try { return localStorage.getItem(ACTIVE_KEY) || 'design'; } catch (e) { return 'design'; }
   })();
 
+  if (!TABS.some(t => t.id === active)) active = 'design';
   let rt = null;
   window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(apply, 150); });
 

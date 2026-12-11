@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <meta name="description" content="Glint is a browser-based screenshot studio. Backgrounds, device frames, App Store screenshot sets, brand kits, generative AI edits, annotations, liquid glass, and video to MP4. Free, no account.">
-    <title>Glint · Screenshot Studio</title>
+    <title>Glint — Lumen · Screenshot Studio</title>
 
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Glint">
@@ -53,19 +53,11 @@
         .hero .actions { display: flex; justify-content: center; align-items: center; gap: 28px; flex-wrap: wrap; }
         .hero-shot { position: relative; margin: clamp(48px, 6vw, 80px) auto 0; max-width: 1120px; padding-inline: clamp(16px, 4vw, 40px); }
         .hero-shot::before { content: ''; position: absolute; inset: 18% 8% -6%; z-index: -1; background: radial-gradient(closest-side, rgba(242,169,59,0.22), transparent 75%); filter: blur(30px); }
-        .hero-shot .glint { border-radius: var(--r-card); border: 1px solid var(--glass-line); box-shadow: var(--shadow-product); transform-origin: 50% 0; }
+
         .hero-shot img { display: block; width: 100%; height: auto; }
 
-        /* Statement: each line lights up as it reaches the middle of the screen. */
-        /* The safelight: the one section that switches to amber, like a darkroom
-           under its safelight. Ink on amber; the lines darken as they reach the
-           middle of the screen. */
-        .statement { background: var(--accent); color: var(--on-accent); }
-        .statement p { font-family: var(--font-display); font-size: clamp(30px, 4.6vw, 58px); font-weight: 600; letter-spacing: -0.03em; line-height: 1.12; max-width: 26ch; color: var(--on-accent); }
-        .statement span { display: block; }
-
-        /* Raw vs Glint: drag the divider. A transparent range input covers the
-           stage, so mouse, touch and keyboard all move it; --pos drives the clip. */
+        /* Raw and finished comparison */
+        .rvg { scroll-margin-top: 52px; }
         .rvg h2 { text-align: center; }
         .rvg .sec-sub { text-align: center; font-size: clamp(17px, 1.6vw, 21px); color: var(--ink-2); margin: -20px auto clamp(32px, 4vw, 48px); max-width: 40ch; }
         .rvg-stage { --pos: 50%; position: relative; border-radius: var(--r-card); overflow: hidden; border: 1px solid var(--glass-line); aspect-ratio: 16 / 10; background: var(--bg-raise); max-width: 1120px; margin: 0 auto; touch-action: pan-y; }
@@ -140,12 +132,6 @@
             .hero .intro > :nth-child(3) { animation-delay: .14s; }
             .hero .intro > :nth-child(4) { animation-delay: .21s; }
             @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
-            @supports (animation-timeline: view()) {
-                .hero-shot .glint { animation: grow linear both; animation-timeline: view(); animation-range: cover 0% cover 50%; }
-                @keyframes grow { from { transform: scale(0.88); } to { transform: none; } }
-                .statement span { color: rgba(20, 20, 22, 0.3); animation: lit linear both; animation-timeline: view(); animation-range: cover 25% cover 50%; }
-                @keyframes lit { to { color: var(--on-accent); } }
-            }
         }
 
         @media (max-width: 900px) {
@@ -171,6 +157,8 @@
             .fact { min-height: 0; }
         }
     </style>
+    <link rel="stylesheet" href="/src/home.css">
+    <script type="module" src="/src/home.js"></script>
 </head>
 <body>
 
@@ -182,32 +170,30 @@
 <header class="hero">
     <div class="wrap intro">
         <p class="name brandline"><svg class="hero-mark" aria-hidden="true"><use href="#mark"/></svg>Glint</p>
-        <h1>Screenshots, <em>finished.</em></h1>
-        <p class="sub">Turn raw screenshots into polished, on-brand images. Free, in your browser.</p>
+        <h1>Every pixel, <em>polished.</em></h1>
+        <p class="sub">Beautiful screenshots, right in your browser.</p>
         <div class="actions">
-            <a href="/editor/" class="btn btn-primary btn-lg">Open the studio</a>
-            <a href="/glint/" class="more-link">Learn more ›</a>
+            <a href="/editor/" class="btn btn-primary btn-lg" id="open-glint">Open Glint</a>
+            <a href="#features" class="more-link">Explore features ›</a>
         </div>
     </div>
-    <figure class="hero-shot">
-        <span class="glint"><img src="/shots/hero-editor.webp" alt="The Glint editor framing a dashboard screenshot on a graphite and amber background" loading="eager" fetchpriority="high" width="1280" height="800"></span>
+    <figure class="hero-shot" id="playground">
+        <div class="demo-tools" aria-label="Try a style" role="group">
+            <div id="demo-looks" role="group" aria-label="Background"></div>
+            <div id="demo-frames" role="group" aria-label="Window frame">
+                <button data-frame="">Plain</button>
+                <button data-frame="macos" aria-pressed="true">Window</button>
+                <button data-frame="chrome">Browser</button>
+            </div>
+        </div>
+        <canvas id="demo-canvas" width="1200" height="720" role="img" aria-label="Dashboard preview"></canvas>
+        <noscript><img src="/shots/compare-finished.webp" alt="A finished dashboard in a dark browser frame"></noscript>
     </figure>
 </header>
 
-<section class="sec statement">
+<section class="sec rvg" id="features">
     <div class="wrap">
-        <p>
-            <span>Paste a screenshot.</span>
-            <span>Pick a look.</span>
-            <span>Ship it.</span>
-            <span>No install, no account, nothing to wait for.</span>
-        </p>
-    </div>
-</section>
-
-<section class="sec rvg">
-    <div class="wrap">
-        <h2 class="sec-title">From raw to ready.</h2>
+        <h2 class="sec-title">From ordinary to beautiful.</h2>
         <p class="sec-sub">Drag across a real capture and the same capture finished in Glint.</p>
         <div class="rvg-stage" id="rvg">
             <img src="/shots/compare-raw.webp" alt="A plain dashboard screenshot, as captured" loading="lazy" width="1600" height="1000">
@@ -220,7 +206,58 @@
     </div>
 </section>
 
-<section class="sec hl" id="features" style="padding-top:0;" aria-roledescription="carousel" aria-label="Highlights">
+<section class="sec" id="closer" style="padding-top:0;">
+    <div class="wrap">
+        <h2 class="sec-title">Make it yours.</h2>
+        <div class="look">
+            <div class="look-text">
+                <div class="look-tabs" role="tablist" aria-label="Glint tools">
+                    <button type="button" class="look-tab" role="tab" id="tab-bg" aria-controls="look-stage" aria-selected="true" data-i="0">Backgrounds</button>
+                    <button type="button" class="look-tab" role="tab" id="tab-dev" aria-controls="look-stage" aria-selected="false" tabindex="-1" data-i="1">Device frames</button>
+                    <button type="button" class="look-tab" role="tab" id="tab-ld" aria-controls="look-stage" aria-selected="false" tabindex="-1" data-i="2">Light and dark</button>
+                    <button type="button" class="look-tab" role="tab" id="tab-cv" aria-controls="look-stage" aria-selected="false" tabindex="-1" data-i="3">Curves and Looks</button>
+                    <button type="button" class="look-tab" role="tab" id="tab-roll" aria-controls="look-stage" aria-selected="false" tabindex="-1" data-i="4">The Roll</button>
+                </div>
+                <p class="look-desc" id="look-desc" aria-live="polite">Warm gradients, soft shadows and rounded corners, applied in one click.</p>
+            </div>
+            <div class="look-stage" id="look-stage" role="tabpanel" aria-labelledby="tab-bg">
+                <img class="on" src="/shots/warm-gradient.webp" alt="A task board with rounded corners and a soft shadow on a warm gradient" loading="lazy" width="1000" height="600" data-desc="Warm gradients, soft shadows and rounded corners, applied in one click.">
+                <img src="/shots/device-mockup.webp" alt="A phone app screen inside a device frame" loading="lazy" width="1000" height="600" data-desc="Phones, tablets, laptops and browsers, in 2D or real 3D.">
+                <img src="/shots/glossifier-modes.webp" alt="A task board split down the middle, light on the left and dark on the right" loading="lazy" width="1280" height="600" data-desc="Flip a light screenshot to dark, or dark to light, and keep the original to compare.">
+                <img src="/shots/focus-curves.webp" alt="The same dashboard before and after a curves grade" loading="lazy" width="1280" height="600" data-desc="Curves and levels for a precise grade. Save it as a Look and reuse it anywhere.">
+                <img src="/shots/roll-develop.webp" alt="Three screenshots developed with one design: a phone, a dashboard and a landing page" loading="lazy" width="1280" height="600" data-desc="Style one shot, then develop a whole roll of them with the same design.">
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<section class="wrap demo-section" id="device-demo">
+    <div>
+        <h2 class="sec-title">Every device. <br>Every angle.</h2>
+        <p>Drag the laptop to turn it. Adjust the angle until the screen catches the light.</p>
+        <label>Rotation<input type="range" min="-65" max="65" value="-26" id="orbit"></label>
+        <a class="more-link" href="/device-mockup-generator/">Explore mockups ›</a>
+    </div>
+    <div id="device-stage">
+        <img src="/shots/laptop-scene.webp" width="1000" height="600" loading="lazy" alt="Laptop mockup">
+    </div>
+</section>
+<section class="wrap demo-section" id="agent-demo">
+    <div>
+        <h2 class="sec-title">A little intelligence.</h2>
+        <p>Tell Design Agent what you want to change. Choose an example to preview the edit.</p>
+        <div id="agent-examples" role="group" aria-label="Example edits">
+            <button aria-pressed="true" data-example="amber-flare">“Give it a soft amber glow.”</button>
+            <button aria-pressed="false" data-example="glass-spotlight">“Highlight the revenue chart.”</button>
+            <button aria-pressed="false" data-example="cobalt-mesh">“Tilt it against a cool blue mesh.”</button>
+        </div>
+        <a href="/agent/" class="more-link">Meet Design Agent ›</a>
+    </div>
+    <img src="/shots/amber-flare.webp" alt="A dashboard with an amber glow" loading="lazy" width="1000" height="600">
+</section>
+
+<section class="sec hl" id="highlights" style="padding-top:0;" aria-roledescription="carousel" aria-label="Highlights">
     <div class="wrap"><h2 class="sec-title">Get the highlights.</h2></div>
     <div class="hl-track" id="hl-track" tabindex="0">
         <article class="hl-card">
@@ -254,34 +291,10 @@
     </div>
 </section>
 
-<section class="sec" id="closer" style="padding-top:0;">
-    <div class="wrap">
-        <h2 class="sec-title">Take a closer look.</h2>
-        <div class="look">
-            <div class="look-text">
-                <div class="look-tabs" role="tablist" aria-label="Glint tools">
-                    <button type="button" class="look-tab" role="tab" id="tab-bg" aria-controls="look-stage" aria-selected="true" data-i="0">Backgrounds</button>
-                    <button type="button" class="look-tab" role="tab" id="tab-dev" aria-controls="look-stage" aria-selected="false" tabindex="-1" data-i="1">Device frames</button>
-                    <button type="button" class="look-tab" role="tab" id="tab-ld" aria-controls="look-stage" aria-selected="false" tabindex="-1" data-i="2">Light and dark</button>
-                    <button type="button" class="look-tab" role="tab" id="tab-cv" aria-controls="look-stage" aria-selected="false" tabindex="-1" data-i="3">Curves and Looks</button>
-                    <button type="button" class="look-tab" role="tab" id="tab-roll" aria-controls="look-stage" aria-selected="false" tabindex="-1" data-i="4">The Roll</button>
-                </div>
-                <p class="look-desc" id="look-desc" aria-live="polite">Warm gradients, soft shadows and rounded corners, applied in one click.</p>
-            </div>
-            <div class="look-stage" id="look-stage" role="tabpanel" aria-labelledby="tab-bg">
-                <img class="on" src="/shots/warm-gradient.webp" alt="A task board with rounded corners and a soft shadow on a warm gradient" loading="lazy" width="1000" height="600" data-desc="Warm gradients, soft shadows and rounded corners, applied in one click.">
-                <img src="/shots/device-mockup.webp" alt="A phone app screen inside a device frame" loading="lazy" width="1000" height="600" data-desc="Phones, tablets, laptops and browsers, in 2D or real 3D.">
-                <img src="/shots/glossifier-modes.webp" alt="A task board split down the middle, light on the left and dark on the right" loading="lazy" width="1280" height="600" data-desc="Flip a light screenshot to dark, or dark to light, and keep the original to compare.">
-                <img src="/shots/focus-curves.webp" alt="The same dashboard before and after a curves grade" loading="lazy" width="1280" height="600" data-desc="Curves and levels for a precise grade. Save it as a Look and reuse it anywhere.">
-                <img src="/shots/roll-develop.webp" alt="Three screenshots developed with one design: a phone, a dashboard and a landing page" loading="lazy" width="1280" height="600" data-desc="Style one shot, then develop a whole roll of them with the same design.">
-            </div>
-        </div>
-    </div>
-</section>
-
 <section class="sec" style="padding-top:0;">
     <div class="wrap">
-        <h2 class="sec-title">Everything included.</h2>
+        <h2 class="sec-title">Yours to keep.
+        </h2><p class="privacy-line">Edit locally in your browser. Save projects on your device or choose what to share. <a href="/privacy/" class="more-link">How privacy works ›</a></p>
         <div class="facts">
             <article class="fact free reveal">
                 <div class="big">$0</div>

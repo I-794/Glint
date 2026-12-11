@@ -5,6 +5,7 @@
 const k = (e) => (e.key || '').toLowerCase();
 
 export const SHORTCUTS = [
+  { id: 'focus', keys: 'F', label: 'Toggle focus mode', group: 'General', displayOnly: true },
   { id: 'palette',  keys: 'mod+k',       label: 'Command palette',               group: 'General',  displayOnly: true },
   { id: 'help',     keys: '?',           label: 'Toggle shortcuts help',          group: 'General',  match: (e) => e.key === '?' },
   { id: 'export',   keys: 'mod+s',       label: 'Export image',                   group: 'File',     match: (e, mod) => mod && k(e) === 's' && !e.shiftKey },

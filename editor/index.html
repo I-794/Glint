@@ -5,11 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <meta name="theme-color" content="#0d0d0f">
-    <title>Glint v42 · Junction</title>
+    <title>Glint — Lumen</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/src/styles.css">
+    <link rel="stylesheet" href="/src/lumen.css">
 </head>
 <body>
 <div class="app-container">
@@ -26,9 +27,16 @@
                         <circle cx="46.5" cy="17.5" r="3" fill="#141416"/>
                     </svg>
                 </div>
-                <span>Glint <span style="font-size:13px;font-weight:400;color:var(--text-secondary);">v42 · Junction</span></span>
+                <span>Glint <span style="font-size:13px;font-weight:400;color:var(--text-secondary);">Lumen</span></span>
             </div>
+            <button id="project-title" class="studio-action" title="Open projects"><span>Untitled</span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m7 10 5 5 5-5"/></svg></button>
             <div class="header-actions">
+                <button disabled class="studio-action" id="undo-btn" title="Undo" aria-label="Undo"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5 3 11l6 6M3 11h11a6 6 0 0 1 6 6v2"/></svg></button>
+                <button disabled class="studio-action" id="redo-btn" title="Redo" aria-label="Redo"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5 6 6-6 6M21 11H10a6 6 0 0 0-6 6v2"/></svg></button>
+                <button class="studio-action" id="command-btn" title="Glint Command (⌘ / Ctrl K)" aria-label="Glint Command (⌘ / Ctrl K)"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6"/></svg></button>
+                <button class="studio-action" id="focus-btn" title="Focus mode (F)" aria-label="Focus mode (F)"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5"/></svg></button>
+                <button popovertarget="studio-options" class="studio-action" id="more-btn" title="More options" aria-label="More options"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h.1m6.9 0h.1m6.9 0h.1"/></svg></button>
+                <div popover id="studio-options">
                 <button type="button" id="ai-credits" class="account-pill" style="display:none;"></button>
                 <span id="auth-pill" style="display:inline-flex;gap:6px;align-items:center;margin-right:4px;"></span>
                 <div class="ui-mode-toggle" id="ui-mode-toggle" role="group" aria-label="Interface mode">
@@ -36,20 +44,22 @@
                     <button type="button" data-mode="pro" title="Pro mode: every tool">Pro</button>
                 </div>
                 <button class="btn btn-secondary" id="install-app-btn" title="Install Glint as an app" style="display:none;">⬇ <span class="btn-text">Install app</span></button>
-                <button class="btn btn-secondary" id="theme-toggle-btn" title="Toggle Theme">🌙</button>
-                <button class="btn btn-secondary" id="shortcuts-btn" title="Keyboard Shortcuts">⌨️</button>
-                <button class="btn btn-secondary" id="undo-btn" disabled>↶ <span class="btn-text">Undo</span></button>
-                <button class="btn btn-secondary" id="redo-btn" disabled>↷ <span class="btn-text">Redo</span></button>
+                <button class="btn btn-secondary" id="theme-toggle-btn" title="Toggle Theme">Use light mode</button>
+                <button class="btn btn-secondary" id="shortcuts-btn" title="Keyboard Shortcuts">Keyboard shortcuts</button>
                 <button class="btn btn-secondary" id="reset-btn">Reset</button>
-                <button class="btn btn-success" id="export-btn">Export <span class="btn-text">Image</span></button>
+                <button class="btn btn-secondary" id="welcome-btn">Studio tour</button>
+                </div>
+                <button class="studio-action" id="share-btn" title="Share" aria-label="Share"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10H4v11h16V10h-1M12 15V3m-5 5 5-5 5 5"/></svg><span>Share</span></button>
+                <button class="btn btn-primary" id="export-btn">Export <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></button>
             </div>
         </div>
     </div>
 
     <nav class="tool-rail" id="tool-rail" aria-label="Studio sections">
-        <button class="rail-btn active" data-group="import" title="Import"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/><path d="M12 3v11"/><path d="m8 10 4 4 4-4"/></svg><span>Import</span></button>
+        <button class="rail-btn" data-group="import" title="Import"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/><path d="M12 3v11"/><path d="m8 10 4 4 4-4"/></svg><span>Import</span></button>
+        <button class="rail-btn active" data-group="design" title="Design"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4zM4 10h16m-9 0v10"/></svg><span>Design</span></button>
         <button class="rail-btn" data-group="adjust" title="Adjust"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2.1"/><circle cx="9" cy="16" r="2.1"/></svg><span>Adjust</span></button>
-        <button class="rail-btn" data-group="background" title="Background"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.6"/><path d="m3 17 5-5 4 4 3-3 6 6"/></svg><span>Background</span></button>
+        <button class="rail-btn" data-group="background" title="Background"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.6"/><path d="m3 17 5-5 4 4 3-3 6 6"/></svg><span>Backdrop</span></button>
         <button class="rail-btn" data-group="frame" title="Frame"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M10 18h4"/></svg><span>Frame</span></button>
         <button class="rail-btn" data-group="markup" title="Markup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span>Markup</span></button>
         <button class="rail-btn" data-group="ai" title="AI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9l-4.7 1.3L12 15l-1.8-4.7L5.5 9l4.7-1.3z"/></svg><span>AI</span></button>
@@ -58,6 +68,51 @@
     </nav>
 
     <div class="sidebar">
+        <div class="sidebar-section" data-group="design" id="design-panel" data-simple>
+            <div class="design-row"><h3>Background</h3><button data-jump="background">Edit</button></div>
+            <div id="lumen-swatches"></div>
+            <div id="quick-sliders"></div>
+            <div class="design-row"><h3>Canvas</h3><button id="canvas-size"></button></div>
+            <div class="look-block">
+                <div class="design-row"><h3>Glint Looks</h3><button id="grade-looks">Color tools</button></div>
+                <div id="glint-looks" class="looks-strip"></div>
+                <div id="smart-canvas" hidden>
+                    <h3>Smart Canvas</h3>
+                    <p>From your screenshot’s colors</p>
+                    <div id="smart-looks" class="looks-strip"></div>
+                </div>
+            </div>
+        </div>
+        <div class="sidebar-section" data-group="layers" data-simple>
+            <aside class="layers-panel" id="layers-panel">
+        <div class="layers-header">
+            <h3>Layers</h3>
+            <button class="layers-toggle-btn" id="layers-toggle-btn" title="Return to Design">Done</button>
+        </div>
+        <div class="layers-list" id="layers-list">
+            <div class="layers-empty">Load an image to see layers</div>
+        </div>
+        <div class="layers-footer" id="layers-footer" hidden>
+            <label class="layers-footer-row">
+                <span>Blend</span>
+                <select id="layer-blend"></select>
+            </label>
+            <label class="layers-footer-row">
+                <span>Opacity</span>
+                <input type="range" id="layer-opacity" min="0" max="100" step="1" value="100">
+                <output id="layer-opacity-value">100%</output>
+            </label>
+            <label class="layers-footer-row">
+                <span>Entrance</span>
+                <select id="layer-entrance-preset"></select>
+            </label>
+            <label class="layers-footer-row" id="layer-entrance-easing-row">
+                <span>Easing</span>
+                <select id="layer-entrance-easing"></select>
+            </label>
+        </div>
+    </aside>
+        </div>
         <div class="sidebar-section" data-group="import" data-simple>
             <h3 class="section-title">Image Upload</h3>
             <div style="display:flex;gap:8px;margin-bottom:8px;">
@@ -1037,7 +1092,7 @@
             </div>
 
             <div id="set-controls" style="display:none;margin-top:14px;">
-                <p class="info-text" style="margin-bottom:10px;">Design once (background + device frame on the left), then render a captioned panel per app screen at store-ready sizes.</p>
+                <p class="info-text" style="margin-bottom:10px;">Choose a background and device frame, then render a captioned panel for each app screen at store-ready sizes.</p>
                 <div class="control-group"><label class="control-label">Store size</label><select class="control-input" id="set-preset"></select></div>
                 <div class="control-group">
                     <label class="control-label">Caption colors</label>
@@ -1502,11 +1557,16 @@
         </div>
 
         <div class="canvas-container" id="drop-zone">
-            <div class="upload-zone" id="upload-zone">
-                <div class="upload-icon">📸</div>
+            <div class="upload-zone" id="upload-zone" tabindex="0" role="button" aria-label="Choose a screenshot">
+                <div class="art-stack" aria-hidden="true">
+                    <div><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l5-5 4 4 2-2 5 4M4 5h16v14H4zM15 9h.1"/></svg></div>
+                </div>
+
                 <div class="upload-text">
-                    <h3>Drop your screenshot here</h3>
-                    <p>or click to browse • Supports PNG, JPG, WebP</p>
+                    <h3>Drop a screenshot anywhere</h3>
+                    <p>Paste from your clipboard or choose a file.</p>
+                    <span class="btn btn-primary">Choose image</span>
+                    <p class="sample-link"><button type="button" id="try-sample">Try a sample</button></p>
                 </div>
             </div>
             <div class="canvas-viewport" id="canvas-viewport">
@@ -1531,41 +1591,14 @@
         </div>
     </div>
 
-    <aside class="layers-panel" id="layers-panel">
-        <div class="layers-header">
-            <h3>Layers</h3>
-            <button class="layers-toggle-btn" id="layers-toggle-btn" title="Collapse">⇲</button>
-        </div>
-        <div class="layers-list" id="layers-list">
-            <div class="layers-empty">Load an image to see layers</div>
-        </div>
-        <div class="layers-footer" id="layers-footer" hidden>
-            <label class="layers-footer-row">
-                <span>Blend</span>
-                <select id="layer-blend"></select>
-            </label>
-            <label class="layers-footer-row">
-                <span>Opacity</span>
-                <input type="range" id="layer-opacity" min="0" max="100" step="1" value="100">
-                <output id="layer-opacity-value">100%</output>
-            </label>
-            <label class="layers-footer-row">
-                <span>Entrance</span>
-                <select id="layer-entrance-preset"></select>
-            </label>
-            <label class="layers-footer-row" id="layer-entrance-easing-row">
-                <span>Easing</span>
-                <select id="layer-entrance-easing"></select>
-            </label>
-        </div>
-    </aside>
+
 
 <div class="status-pill" id="status-pill"></div>
 </div>
 
 <div class="palette-overlay" id="palette-overlay">
     <div class="palette">
-        <input class="palette-input" id="palette-input" type="text" placeholder="Type a command… (e.g. export png, add arrow, toggle theme)" autocomplete="off" spellcheck="false">
+        <input class="palette-input" id="palette-input" type="text" placeholder="Glint Command · Search tools, looks and sizes" autocomplete="off" spellcheck="false">
         <div class="palette-results" id="palette-results"></div>
     </div>
 </div>

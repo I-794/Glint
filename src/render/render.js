@@ -36,6 +36,7 @@ function getFrameInsets() {
 }
 
 export function render(forExport) {
+  if (!forExport) window.__syncStudio?.();
   // v9 — Set mode owns the preview: it draws a captioned store panel instead of
   // the standard composition. Routed before the no-image guard so the layout
   // (background + caption band) previews even before a screenshot is loaded.
@@ -91,14 +92,14 @@ function renderPeek(snap) {
 // the on-screen preview canvas; v9 batch/set export call this with offscreen
 // canvases (forExport=true suppresses the minimap + CSS-transform sync, which
 // are live-UI only).
-export function renderInto(canvas, forExport) {
+export function renderInto(canvas, forExport, backdrop) {
   // v39 — an export render is never ungraded, even while backslash is held.
   if (!forExport) return renderPasses(canvas, forExport);
   holdOriginal.exporting++;
-  try { return renderPasses(canvas, forExport); } finally { holdOriginal.exporting--; }
+  try { return renderPasses(canvas, forExport, backdrop); } finally { holdOriginal.exporting--; }
 }
 
-function renderPasses(canvas, forExport) {
+function renderPasses(canvas, forExport, backdrop) {
   if (!state.image) return;
   // v37 — keep the cropped picture in step with state.imageCrop (undo, Roll).
   ensureCrop();
@@ -110,7 +111,10 @@ function renderPasses(canvas, forExport) {
   // device mockup is active, since tilt is baked into the canvas for those).
   if (!forExport) applyTransform();
 
-  drawBackground(ctx, canvas, forExport);
+  if (backdrop) {
+    const { canvas: source, x, y, w, h } = backdrop;
+    ctx.drawImage(source, x, y, w, h, 0, 0, canvas.width, canvas.height);
+  } else drawBackground(ctx, canvas, forExport);
 
   // Auto-layout takes over if active
   if (state.autoLayout.pattern !== 'free') {
@@ -129,7 +133,7 @@ function renderPasses(canvas, forExport) {
   // below) so they track the 3D screen surface in both preview and export.
   if (state.mockup3d?.enabled && isDeviceMockup3d(state.mockup3d.device)) {
     const screenSource = buildScreenTexture();
-    const gl = render3dMockup(state.mockup3d, canvas.width, canvas.height, screenSource);
+    const gl = render3dMockup(state.mockup3d, canvas.width, canvas.height, screenSource, render);
     if (gl) {
       ctx.drawImage(gl, 0, 0);
     } else {

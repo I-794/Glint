@@ -44,7 +44,16 @@ export function bindKeyboard() {
   document.addEventListener('visibilitychange', () => { if (document.hidden) setHoldOriginal(false); });
 
   document.addEventListener('keydown', (e) => {
+    if (document.querySelector('dialog[open]')) return;
     const cmd = e.ctrlKey || e.metaKey;
+    if (document.body.classList.contains('focused') && e.key === 'Escape') {
+      document.body.classList.remove('focused');
+      return;
+    }
+    if (!cmd && !e.altKey && !state.ui.paletteOpen && !isTypingTarget(e.target) && e.key.toLowerCase() === 'f') {
+      if (!e.repeat) document.getElementById('focus-btn').click();
+      return;
+    }
 
     // Cmd/Ctrl+K toggles the palette and must work even while it's open.
     if (cmd && e.key.toLowerCase() === 'k') {

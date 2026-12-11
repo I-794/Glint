@@ -4,7 +4,7 @@ import { el } from './elements.js';
 export function applyTheme(theme) {
   state.theme = theme;
   document.documentElement.setAttribute('data-theme', theme);
-  if (el.themeToggleBtn) el.themeToggleBtn.textContent = theme === 'dark' ? '🌙' : '☀️';
+  if (el.themeToggleBtn) el.themeToggleBtn.textContent = theme === 'dark' ? 'Use light mode' : 'Use dark mode';
   try { localStorage.setItem('glint_theme', theme); } catch (e) {}
 }
 

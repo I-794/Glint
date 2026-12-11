@@ -3,6 +3,7 @@ import fs from 'node:fs';
 
 import fetchUrlHandler from '../api/fetch-url.js';
 import { state } from '../src/state/state.js';
+import { studioLooks, smartLooks, treatment } from '../src/state/lumen.js';
 import { serializeFull, normalizeProject, SCHEMA_VERSION } from '../src/state/serialize.js';
 import { normalizeCompare, wipeSplit, splitFromPoint, hitDivider, fitRect } from '../src/render/compare-core.js';
 import { applyDesignToState } from '../src/features/document.js';
@@ -1596,7 +1597,30 @@ async function testBillingRoutes() {
   }
 }
 
+function testLumenTreatments() {
+  const red = new Uint8ClampedArray([255, 0, 0, 255]);
+  const blue = new Uint8ClampedArray([0, 0, 255, 255]);
+  const neutral = new Uint8ClampedArray([100, 100, 100, 255]);
+  const suggestions = smartLooks(red);
+  assert.equal(suggestions.length, 3);
+  assert.notDeepEqual(suggestions, smartLooks(blue));
+  assert.deepEqual(suggestions, smartLooks(new Uint8ClampedArray([...red, ...neutral, 0, 0, 255, 0])));
+  assert.deepEqual(smartLooks(neutral), smartLooks(new Uint8ClampedArray()));
+  assert.equal(new Set(studioLooks.map(([label]) => label)).size, 6);
+  for (const recipe of [...studioLooks, ...suggestions]) {
+    const patch = treatment(recipe).state;
+    assert.equal(patch.bgMode, 'gradient');
+    assert.equal(patch.gradient.positions.length, patch.gradient.colors.length);
+    for (const color of patch.gradient.colors) assert.match(color, /^#[a-f0-9]{6}$/i);
+    assert.equal('canvas' in patch, false);
+    assert.equal('image' in patch, false);
+    patch.gradient.colors[0] = 'changed';
+    assert.equal(treatment(recipe).state.gradient.colors[0], recipe[1]);
+  }
+}
+
 const tests = [
+  testLumenTreatments,
   testFetchUrlRejectsPrivateHostsBeforeFetch,
   testFetchUrlUsesManualRedirects,
   testColorMapPersistsInProjects,

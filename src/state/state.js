@@ -2,6 +2,7 @@
 // Other modules import this and mutate it directly (kept simple — no observer pattern).
 // Call render() from render/render.js after mutating to redraw.
 
+import { studioLooks, treatment } from './lumen.js';
 import { spotlightDefaults } from '../render/spotlight-geom.js';   // v34 (DOM-free, no imports)
 import { bokehDefaults } from '../render/bokeh-core.js';           // v34 (DOM-free, no imports)
 import { compareDefaults } from '../render/compare-core.js';       // v35 (DOM-free, no imports)
@@ -53,20 +54,16 @@ export const state = {
   // quality; loop is gif.js `repeat` (-1 = once, 0 = forever). fps stays on
   // state.video.fps (the existing Frame rate control).
   exportMotion: { resolution: 1, quality: 'high', loop: 0 },
-  gradient: { type: 'linear', angle: 135, colors: ['#667eea', '#764ba2'], positions: [0, 100] },
-  padding: 60,
+  ...treatment(studioLooks[0]).state,
   scale: 100,
-  borderRadius: 12,
   showBorder: false,
   borderWidth: 2,
   borderColor: '#ffffff',
-  shadow: { blur: 40, spread: 10, opacity: 30, x: 0, y: 10, color: '#000000' },
   // v14 — mirrored reflection beneath the device/subject. length = fraction of
   // subject height that is mirrored; gap = px between subject and reflection.
   reflection: { enabled: false, opacity: 0.35, length: 0.5, gap: 8 },
   canvas: { width: 1200, height: 675 },
   theme: 'dark',
-  bgMode: 'gradient',
   bgColor: '#1a1a2e',
   bgImage: null,
   // v16.2 — tiled pattern background. Active only when bgMode === 'pattern', so

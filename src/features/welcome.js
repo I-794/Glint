@@ -1,6 +1,6 @@
 // v13.5 — First-run welcome.
 //
-// On a visitor's first time in the studio, show a small carousel of tips with
+// The More menu opens a small carousel of tips with
 // illustrative visuals. A "Don't show this again" checkbox (checked by default)
 // persists dismissal in localStorage so it only ever appears once.
 
@@ -17,8 +17,8 @@ const SLIDES = [
   {
     grad: 'linear-gradient(135deg,#f2a93b,#e8613a)',
     icon: '<rect x="3" y="4" width="5" height="16" rx="1.5"/><path d="M11 7h10M11 12h10M11 17h6"/>',
-    title: 'New: navigate from the rail',
-    tip: 'The icon rail on the left groups every tool: Import, Adjust, Background, Frame, Markup, AI, Export, and Project. Click an icon to jump straight to those controls.'
+    title: 'Your tools are within reach',
+    tip: 'Choose a tool in the bottom toolbar to open its inspector. In Design, try a Look or fine-tune the padding, corners and shadow.'
   },
   {
     grad: 'linear-gradient(135deg,#f6bb5e,#f2a93b)',
@@ -111,7 +111,5 @@ export function bindWelcome() {
   window.__openWelcome = openWelcome;
   window.__resetOnboarding = resetOnboarding;
 
-  let seen = false;
-  try { seen = localStorage.getItem(SEEN_KEY) === 'dismissed'; } catch (e) {}
-  if (!seen) setTimeout(openWelcome, 600); // let the studio paint first
+  // Lumen keeps the canvas available on first paint. The tour lives in More.
 }

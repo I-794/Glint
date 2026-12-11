@@ -13,7 +13,7 @@
 import { setGroup, isPhone } from '../features/studio-nav.js';
 import { snap, tab } from './haptics.js';
 
-const TABS = ['import', 'adjust', 'background', 'frame', 'markup', 'ai', 'export', 'project'];
+const TABS = ['import', 'design', 'adjust', 'background', 'frame', 'markup', 'ai', 'export', 'project'];
 const DETENTS = { full: 0, half: 50, peek: 85 };   // translateY as % of sheet height
 const ACTIVE_KEY = 'glint_studio_group';
 
@@ -22,7 +22,7 @@ let dock = null;
 let detent = 'peek';
 
 function currentGroup() {
-  try { return localStorage.getItem(ACTIVE_KEY) || 'import'; } catch (e) { return 'import'; }
+  try { return localStorage.getItem(ACTIVE_KEY) || 'design'; } catch (e) { return 'design'; }
 }
 
 function markActive(group) {
@@ -40,9 +40,11 @@ function setDetent(name, { haptic = true } = {}) {
 }
 
 // Choose a group then raise the sheet so its controls are reachable.
-function openGroup(group) {
+export function openGroup(group) {
   setGroup(group);
   markActive(group);
+  const active = dock.querySelector('.active');
+  if (active) dock.scrollLeft = active.offsetLeft - (dock.clientWidth - active.clientWidth) / 2;
   if (detent === 'peek') setDetent('half', { haptic: false });
   tab();
 }
@@ -75,6 +77,13 @@ function buildHandle() {
   handle.className = 'sheet-handle';
   handle.setAttribute('role', 'button');
   handle.setAttribute('aria-label', 'Resize panel');
+  handle.tabIndex = 0;
+  handle.onkeydown = e => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      setDetent(detent === 'full' ? 'peek' : 'full');
+    }
+  };
   sheet.prepend(handle);
   bindGestures(handle);
 }
@@ -88,7 +97,10 @@ function bindGestures(handle) {
     if (!isPhone()) return;
     dragging = true; axis = null;
     startY = lastY = e.clientY; startX = e.clientX;
-    startPct = DETENTS[detent];
+    // Catch a moving sheet at its presented position, including mid-snap.
+    const transform = getComputedStyle(sheet).transform;
+    startPct = transform === 'none' ? DETENTS[detent] : new DOMMatrixReadOnly(transform).m42 / H() * 100;
+    sheet.style.setProperty('--sheet-y', startPct + '%');
     lastT = performance.now(); vel = 0;
     sheet.dataset.dragging = '1';
     handle.setPointerCapture?.(e.pointerId);
@@ -115,6 +127,10 @@ function bindGestures(handle) {
     if (!dragging) return;
     dragging = false;
     delete sheet.dataset.dragging;
+    if (!axis && e.type === 'pointerup') {
+      setDetent(detent === 'peek' ? 'half' : detent === 'half' ? 'full' : 'peek');
+      return;
+    }
     if (axis === 'x') {
       const dx = e.clientX - startX;
       if (Math.abs(dx) > 40) cycleGroup(dx < 0 ? 1 : -1);
@@ -122,7 +138,8 @@ function bindGestures(handle) {
       return;
     }
     // Momentum: a firm flick biases toward the next detent in its direction.
-    const cur = parseFloat(sheet.style.getPropertyValue('--sheet-y')) || DETENTS[detent];
+    const cur = parseFloat(sheet.style.getPropertyValue('--sheet-y'));
+    if (performance.now() - lastT > 90 || e.type === 'pointercancel') vel = 0;
     const biased = cur + vel * 120;
     setDetent(nearestDetent(biased));
   };

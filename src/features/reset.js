@@ -1,4 +1,5 @@
 import { state } from '../state/state.js';
+import { studioLooks, treatment } from '../state/lumen.js';
 import { el } from '../ui/elements.js';
 import { saveStateToHistory } from '../state/history.js';
 import { showUndoToast } from '../ui/notification.js';
@@ -16,16 +17,12 @@ export function resetToDefaults() {
   state.imageFilters = { brightness: 100, contrast: 100, saturation: 100, blur: 0, grayscale: 0, sepia: 0 };
   state.textOverlay = { enabled: false, content: '', size: 48, font: 'Arial', color: '#ffffff', bold: false, italic: false, x: 0.5, y: 0.5 };
   state.watermark = { enabled: false, text: '', position: 'bottom-right', size: 16, opacity: 50, color: '#ffffff' };
-  state.gradient = { type: 'linear', angle: 135, colors: ['#667eea', '#764ba2'], positions: [0, 100] };
-  state.padding = 60;
+  Object.assign(state, treatment(studioLooks[0]).state);
   state.scale = 100;
-  state.borderRadius = 12;
   state.showBorder = false;
   state.borderWidth = 2;
   state.borderColor = '#ffffff';
-  state.shadow = { blur: 40, spread: 10, opacity: 30, x: 0, y: 10, color: '#000000' };
   state.canvas = { width: 1200, height: 675 };
-  state.bgMode = 'gradient';
   state.bgColor = '#1a1a2e';
   state.deviceFrame = { type: null, color: 'dark', url: 'https://example.com', title: 'Screenshot' };
   state.annotations = [];

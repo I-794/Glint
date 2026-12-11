@@ -9,9 +9,10 @@ import { refreshBokehUI } from './bokeh-ui.js';
 
 // v28 — load a still image from any source (dataURL / object URL). Shared by the
 // file upload path and the reusable asset library ("set as main image").
-export function loadImageFromSrc(src) {
+export function loadImageFromSrc(src, beforeLoad) {
   const img = new Image();
   img.onload = () => {
+    beforeLoad?.();
     clearVideo();          // a still image takes over from any loaded clip
     state.image = img;
     state.svgCode = null;
@@ -25,8 +26,10 @@ export function loadImageFromSrc(src) {
     if (el.zoomControls) el.zoomControls.style.display = 'flex';
     saveStateToHistory('New screenshot');
     render();
+    document.dispatchEvent(new Event('glint:image-loaded'));
     showNotification('Image loaded successfully!', 'success');
   };
+  img.onerror = () => showNotification('Could not open this image.', 'error');
   img.src = src;
 }
 
@@ -81,4 +84,12 @@ export function bindUploadEvents() {
   });
   el.dropZone.addEventListener('drop', handleDrop);
   document.addEventListener('paste', handlePaste);
+  // Empty studio accepts file drops on the whole window, including the inspector.
+  for (const event of ['dragover', 'drop']) {
+    document.addEventListener(event, e => {
+      if (state.image || e.defaultPrevented || !e.dataTransfer?.types.includes('Files')) return;
+      if (event === 'drop') handleDrop(e);
+      else e.preventDefault();
+    });
+  }
 }

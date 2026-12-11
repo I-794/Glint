@@ -705,6 +705,14 @@ function closeVersionsModal() {
 }
 
 // ── Bind ─────────────────────────────────────────────────────────────────────
+// A returning tab can have an active project even on the empty canvas.
+// The optional sample must never save over that project's original artwork.
+export function startSampleProject() {
+  activeId = null;
+  setActiveKey(null);
+  renderPanel();
+}
+
 export function bindProjects() {
   try { activeId = localStorage.getItem(ACTIVE_KEY) || null; } catch (e) { activeId = null; }
 

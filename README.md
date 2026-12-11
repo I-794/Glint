@@ -38,6 +38,19 @@ you see is exactly what you download.
 
 **[Open the studio →](https://snapshotpro.xyz/editor/)**
 
+## Lumen workspace
+
+Choose **Try a sample** in the empty editor, or drop or paste your own screenshot.
+In **Design**, hover over a Glint Look to preview it and click to apply. Smart Canvas
+suggests three treatments by sampling the screenshot locally. **Show more** reveals
+advanced tools for the current group. The menu in the title bar keeps the full
+Simple and Pro preferences, theme, shortcuts, reset and tour.
+
+Use **F** for focus mode, **Esc** to return and **Cmd/Ctrl + K** for Glint Command.
+Live Export previews the encoded PNG, JPEG or WebP. **Fit artwork** preserves the
+composition at a new resolution. **Reflow canvas** recalculates the layout.
+The Export inspector still has the specialized formats and saved presets.
+
 ## Why people use it
 
 - **Free and open source.** The whole studio is free, and the source is right here.
@@ -68,6 +81,9 @@ npm install
 npm run dev      # dev server at http://localhost:5173
 npm run build    # production build to dist/
 npm run preview  # serve the built dist/
+npm run check    # lint, unused code, regressions and production build
+# With the development server running and Playwright Chromium installed
+node scripts/lumen-smoke.mjs http://localhost:5173
 ```
 
 Vanilla JavaScript and Vite, no framework. The editor lives at `/editor/`; the marketing and

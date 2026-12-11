@@ -5,6 +5,7 @@ import { render } from '../render/render.js';
 import { escapeHTML } from '../utils/dom.js';
 import { BLEND_MODES } from '../render/blend.js';
 import { EASING_OPTIONS } from '../render/easing.js';
+import { setGroup } from './studio-nav.js';
 import { pruneSelection } from './selection.js';
 import { animationPresetIds, trackForTarget, addAnimationTrack, removeAnimationTrack } from './animation.js';
 
@@ -278,12 +279,12 @@ function reorderLayer(fromId, toId) {
 }
 
 export function toggleLayersPanel() {
-  state.ui.layersCollapsed = !state.ui.layersCollapsed;
-  el.layersPanel.classList.toggle('collapsed', state.ui.layersCollapsed);
-  document.querySelector('.main-content').classList.toggle('layers-collapsed', state.ui.layersCollapsed);
+  setGroup(document.body.dataset.panel === 'layers' ? 'design' : 'layers');
 }
 
 export function bindLayersEvents() {
+  // Some tools snapshot history before they add an object.
+  document.addEventListener('glint:layers-open', renderLayersPanel);
   if (el.layersToggleBtn) el.layersToggleBtn.addEventListener('click', toggleLayersPanel);
   bindLayerStyleControls();
 }

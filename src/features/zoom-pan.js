@@ -40,8 +40,8 @@ export function setZoom(z, anchorXFrac, anchorYFrac) {
   const oldZ = state.view.zoom;
   const newZ = clampZoom(z);
   const vp = el.canvasViewport.getBoundingClientRect();
-  const ax = (anchorXFrac == null ? 0.5 : anchorXFrac) * vp.width;
-  const ay = (anchorYFrac == null ? 0.5 : anchorYFrac) * vp.height;
+  const ax = ((anchorXFrac ?? 0.5) - 0.5) * vp.width;
+  const ay = ((anchorYFrac ?? 0.5) - 0.5) * vp.height;
   state.view.panX = ax - (ax - state.view.panX) * (newZ / oldZ);
   state.view.panY = ay - (ay - state.view.panY) * (newZ / oldZ);
   state.view.zoom = newZ;
@@ -59,6 +59,7 @@ let _panActive = false, _panStartX = 0, _panStartY = 0, _panOrigX = 0, _panOrigY
 export function bindZoomPan() {
   const vp = el.canvasViewport;
   if (!vp) return;
+  new ResizeObserver(renderMinimap).observe(vp);
   vp.addEventListener('wheel', (e) => {
     if (e.ctrlKey || e.metaKey) {
       e.preventDefault();
@@ -181,7 +182,10 @@ export function renderMinimap() {
   if (!el.minimap || !el.minimapCanvas) return;
   if (!state.image || !minimapEnabled) { el.minimap.classList.remove('visible'); return; }
 
-  const cw = el.previewCanvas.width, ch = el.previewCanvas.height;
+  // Canvas backing pixels can be much larger than the fitted CSS image.
+  // Pan offsets and viewport bounds are both measured in CSS pixels.
+  const cw = el.previewCanvas.clientWidth, ch = el.previewCanvas.clientHeight;
+  if (!cw || !ch) { el.minimap.classList.remove('visible'); return; }
   const vp = el.canvasViewport.getBoundingClientRect();
   const z = state.view.zoom;
   const visW = vp.width / z, visH = vp.height / z;
@@ -199,7 +203,7 @@ export function renderMinimap() {
   const r = Math.min(mw / cw, mh / ch);
   const dw = cw * r, dh = ch * r;
   mctx.drawImage(el.previewCanvas, (mw - dw) / 2, (mh - dh) / 2, dw, dh);
-  const offsetX = -state.view.panX / z, offsetY = -state.view.panY / z;
+  const offsetX = (cw - visW) / 2 - state.view.panX / z, offsetY = (ch - visH) / 2 - state.view.panY / z;
   const vx = (offsetX / cw) * dw + (mw - dw) / 2;
   const vy = (offsetY / ch) * dh + (mh - dh) / 2;
   const vw = (visW / cw) * dw;

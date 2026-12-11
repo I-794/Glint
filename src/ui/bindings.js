@@ -635,6 +635,15 @@ export function updateUIFromState() {
   set(el.shadowY, state.shadow.y); txt(el.shadowYValue, state.shadow.y + 'px');
   set(el.shadowColor, state.shadow.color); set(el.shadowColorText, state.shadow.color);
 
+  document.querySelectorAll('.preset-button[data-preset]').forEach(button => {
+    const preset = gradientPresets[button.dataset.preset];
+    button.classList.toggle('active', !!preset && preset.angle === state.gradient.angle &&
+      String(preset.colors) === String(state.gradient.colors) && String(preset.positions) === String(state.gradient.positions));
+  });
+  document.querySelectorAll('.shadow-preset-btn[data-shadow]').forEach(button => {
+    const preset = shadowPresets[button.dataset.shadow];
+    button.classList.toggle('active', !!preset && Object.keys(preset).every(k => state.shadow[k] === preset[k]));
+  });
   set(el.gradientType, state.gradient.type);
   set(el.gradientAngle, state.gradient.angle); txt(el.gradientAngleValue, state.gradient.angle + '°');
   syncFromGradientState();

@@ -10,20 +10,17 @@
 // release's highlights — same checklist step as the editor version badge and
 // the changelog page.
 
-const CURRENT_VERSION = '42.0';
+const CURRENT_VERSION = 'lumen';
 const LASTSEEN_KEY = 'glint_lastseen_version';
 const WELCOME_KEY  = 'glint_welcome_v1';   // set by welcome.js on dismissal
 
 // Latest release only — the newest version’s highlights, not an accumulation.
 const WHATS_NEW = {
-  heading: "v42 · Junction",
+  heading: 'Glint — Lumen',
   items: [
-    { title: 'Tours that branch',
-      desc: 'In Tour mode, pick where each hotspot goes: the next step or any page. Back retraces the path, and the board shows the jumps as arrows.' },
-    { title: 'Share a Roll or your Pins',
-      desc: 'Both open as a gallery anyone can browse. Links can now last a day, a week or a month.' },
-    { title: 'Print PDF and tilt-shift',
-      desc: 'Export on real paper sizes with bleed and crop marks. Bokeh can keep one band sharp, and Motion Studio can pull the focus.' }
+    { title: 'More canvas', desc: 'Choose a tool below the artwork. The inspector shows its controls. Press F to hide the interface.' },
+    { title: 'Glint Looks', desc: 'Try six styles in Design, or pick one of three Smart Canvas suggestions based on your image.' },
+    { title: 'Live Export', desc: 'Preview the file and its size before downloading. Find specialized formats under More export tools.' }
   ]
 };
 
@@ -63,8 +60,7 @@ export function bindWhatsNew() {
 
   if (lastseen === CURRENT_VERSION) return;   // already saw this version's card
 
-  // Brand-new user (no prior version seen and the welcome tour hasn't run yet):
-  // the first-run tour is their intro, so silently mark seen and stay quiet.
+  // Leave the canvas unobstructed for first-time visitors.
   if (!lastseen && !welcomeSeen) {
     try { localStorage.setItem(LASTSEEN_KEY, CURRENT_VERSION); } catch (e) {}
     return;

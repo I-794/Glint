@@ -221,7 +221,7 @@ export default defineConfig({
         // to boot offline. PNGs (OG cards, marketing art, gallery exports) and the
         // big lazy chunks (three.js, onnxruntime, jspdf, html2canvas, AI SDKs) are
         // left out and cached by the runtime rule below the first time they're used.
-        globPatterns: ['**/*.{js,css,html,svg,ico,woff2}'],
+        globPatterns: ['**/*.{js,css,html,svg,ico,woff2}', 'shots/lumen-sample.png'],
         // v41 — the worker answers unknown navigations with the cached homepage.
         // Share links (/s/<id>) and API routes must always reach the network, or
         // a returning visitor opening a link would see the homepage instead.

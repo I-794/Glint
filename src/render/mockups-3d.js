@@ -15,8 +15,6 @@
 // screen texture) are created once and reused/resized across calls to keep the
 // per-frame cost (and the per-export-frame turntable cost) low.
 
-import { render } from './render.js';
-
 const DEVICES_3D = new Set(['iphone', 'ipad', 'macbook']);
 
 export function isDeviceMockup3d(device) {
@@ -71,7 +69,7 @@ let curW = 0, curH = 0;
 
 // Kick off the three.js import once; re-render when it lands so the preview fills
 // in. Returns true when THREE is ready to use synchronously.
-function ensureThree() {
+function ensureThree(redraw) {
   if (THREE) return true;
   if (!threeLoading) {
     threeLoading = true;
@@ -79,7 +77,7 @@ function ensureThree() {
       THREE = mod;
       threeLoading = false;
       // Trigger one more render now that the GL stack can initialize.
-      try { render(); } catch (_) {}
+      try { redraw(); } catch (_) {}
     }).catch(() => { threeLoading = false; });
   }
   return false;
@@ -115,7 +113,7 @@ function ensureRenderer() {
 
 // Simple PMREM room environment so the metal body picks up reflections. Built
 // lazily and cached; dependency-light (examples/jsm lands in vendor-three).
-async function ensureEnv() {
+async function ensureEnv(redraw) {
   if (envTexture) return;
   try {
     const [{ RoomEnvironment }] = await Promise.all([
@@ -125,7 +123,7 @@ async function ensureEnv() {
     const roomEnv = new RoomEnvironment();
     envTexture = pmrem.fromScene(roomEnv, 0.04).texture;
     pmrem.dispose();
-    render();
+    redraw();
   } catch (_) { /* lights still cover the look without env */ }
 }
 
@@ -246,13 +244,13 @@ function buildDevice(device, material) {
 // rendered for the current orbit/zoom/scene/material, sized w×h with a
 // transparent background. Returns null until three.js is ready (it triggers a
 // re-render when loaded).
-export function render3dMockup(state3d, w, h, screenshotImg) {
+export function render3dMockup(state3d, w, h, screenshotImg, redraw) {
   if (!isDeviceMockup3d(state3d.device)) return null;
-  if (!ensureThree()) return null;
+  if (!ensureThree(redraw)) return null;
 
   ensureRenderer();
   // Lazily warm the environment map (re-renders when ready).
-  if (state3d.envReflections && !envTexture) ensureEnv();
+  if (state3d.envReflections && !envTexture) ensureEnv(redraw);
 
   // (Re)build geometry when the device or material changed.
   if (builtDevice !== state3d.device || builtMaterial !== state3d.material) {

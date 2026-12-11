@@ -1,3 +1,4 @@
+import { studioCommands } from './lumen.js';
 import { state } from '../state/state.js';
 import { el } from '../ui/elements.js';
 import { undo, redo } from '../state/history.js';
@@ -85,6 +86,7 @@ function groupFor(id) {
 
 export function registerCommands() {
   commands = [
+    ...studioCommands(),
     { id: 'export-png',       label: 'Export as PNG',         icon: '📥', run: () => { state.exportSettings.format = 'png'; exportImage(); } },
     { id: 'export-jpeg',      label: 'Export as JPEG',        icon: '📥', run: () => { state.exportSettings.format = 'jpeg'; exportImage(); } },
     { id: 'export-webp',      label: 'Export as WebP',        icon: '📥', run: () => { state.exportSettings.format = 'webp'; exportImage(); } },

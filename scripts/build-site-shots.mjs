@@ -337,6 +337,7 @@ async function renderSources() {
   return out;
 }
 const sources = await renderSources();
+writeFileSync(path.join(OUT, 'lumen-sample.png'), Buffer.from(sources.dashboard, 'base64'));
 
 const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
 await ctx.addInitScript((ver) => {
