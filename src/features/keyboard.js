@@ -61,6 +61,7 @@ export function bindKeyboard() {
     }
 
     if (e.key === 'Escape') {
+      if (document.body.classList.contains('in-focus')) { document.getElementById('l-exit').click(); return; }
       // v32.1 — board Esc cascade: cancel connect → clear selection → exit board.
       if (state.mode === 'board' && typeof window.__boardEscape === 'function') { window.__boardEscape(); return; }
       if (el.shortcutsOverlay && el.shortcutsOverlay.style.display === 'flex') { showShortcuts(false); return; }
@@ -96,6 +97,7 @@ export function bindKeyboard() {
         case 'export': exportImage(); return;
         case 'quick-export': quickExport(); return;
         case 'copy':   copyToClipboard(); return;
+        case 'focus':  if (!e.repeat) document.getElementById('l-focus').click(); return;
         case 'help':   showShortcuts(el.shortcutsOverlay.style.display !== 'flex'); return;
         case 'duplicate':  if (duplicateSelection()) render(); return;
         case 'select-all': if (state.image && state.tool === 'select') { selectAll(); render(); } return;

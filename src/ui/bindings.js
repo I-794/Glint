@@ -73,8 +73,9 @@ function setBgMode(mode) {
 function updateGradientPreview() {
   if (!el.gradientPreview) return;
   const g = state.gradient;
+  if (el.gradientAngleGroup) el.gradientAngleGroup.style.display = g.type === 'linear' ? 'block' : 'none';
   const stops = g.colors.map((c, i) => `${c} ${g.positions[i]}%`).join(', ');
-  if (g.type === 'linear') {
+  if (g.type !== 'radial') {
     el.gradientPreview.style.background = `linear-gradient(${g.angle}deg, ${stops})`;
   } else {
     el.gradientPreview.style.background = `radial-gradient(circle, ${stops})`;
@@ -271,6 +272,10 @@ function bindBackground() {
       const p = gradientPresets[btn.dataset.preset];
       if (!p) return;
       saveStateToHistory();
+      if (state.gradient.type === 'lumen') {
+        state.gradient.type = 'linear';
+        el.gradientType.value = 'linear';
+      }
       state.gradient.colors = [...p.colors];
       state.gradient.positions = [...p.positions];
       state.gradient.angle = p.angle;
@@ -290,7 +295,6 @@ function bindBackground() {
   if (el.gradientType) el.gradientType.addEventListener('change', (e) => {
     saveStateToHistory();
     state.gradient.type = e.target.value;
-    if (el.gradientAngleGroup) el.gradientAngleGroup.style.display = e.target.value === 'linear' ? 'block' : 'none';
     updateGradientPreview();
     render();
   });
@@ -635,6 +639,10 @@ export function updateUIFromState() {
   set(el.shadowY, state.shadow.y); txt(el.shadowYValue, state.shadow.y + 'px');
   set(el.shadowColor, state.shadow.color); set(el.shadowColorText, state.shadow.color);
 
+  document.querySelectorAll('.preset-button[data-preset]').forEach(button => {
+    const preset = gradientPresets[button.dataset.preset];
+    button.classList.toggle('active', state.gradient.type !== 'lumen' && preset?.colors.join() === state.gradient.colors.join());
+  });
   set(el.gradientType, state.gradient.type);
   set(el.gradientAngle, state.gradient.angle); txt(el.gradientAngleValue, state.gradient.angle + '°');
   syncFromGradientState();

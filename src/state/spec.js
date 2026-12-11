@@ -46,7 +46,7 @@ export function applySpec(spec) {
         state.gradient.colors = g.colors.slice(0, 4);
         state.gradient.positions = state.gradient.colors.map((_, i, a) => Math.round(i / (a.length - 1) * 100));
       }
-      state.gradient.type = oneOf(g.type, ['linear', 'radial'], state.gradient.type);
+      state.gradient.type = oneOf(g.type, ['linear', 'radial', 'lumen'], 'linear');
       state.gradient.angle = clamp(g.angle, 0, 360, state.gradient.angle);
     } else if (mode === 'mesh' && Array.isArray(spec.bg.mesh) && spec.bg.mesh.length >= 1) {
       const positions = [{ x: 0.20, y: 0.25 }, { x: 0.80, y: 0.30 }, { x: 0.30, y: 0.80 }, { x: 0.85, y: 0.85 }];

@@ -65,6 +65,7 @@ export function render(forExport) {
   if (!forExport) window.__rollRefresh?.();
   if (!forExport) window.__colorToolsImageCheck?.();   // v38: redraw the histogram for a new image
   if (!forExport) window.__looksImageCheck?.();        // v40: Look chips preview the new screenshot
+  if (!forExport) window.__refreshLumen?.();
   if (!forExport) window.__modeFlipImageCheck?.();     // v39: Light / Dark button label for a new image
   if (!forExport) window.__shareRefresh?.();           // v41: which share kinds are available
   if (!forExport) window.__printRefresh?.();           // v42: the print PDF's dpi readout
@@ -129,7 +130,7 @@ function renderPasses(canvas, forExport) {
   // below) so they track the 3D screen surface in both preview and export.
   if (state.mockup3d?.enabled && isDeviceMockup3d(state.mockup3d.device)) {
     const screenSource = buildScreenTexture();
-    const gl = render3dMockup(state.mockup3d, canvas.width, canvas.height, screenSource);
+    const gl = render3dMockup(state.mockup3d, canvas.width, canvas.height, screenSource, render);
     if (gl) {
       ctx.drawImage(gl, 0, 0);
     } else {
@@ -369,16 +370,10 @@ function buildScreenTexture() {
 function drawImageContent(ctx, x, y, imgWidth, imgHeight) {
   ctx.save();
   const radius = state.borderRadius;
+  // A macOS title bar already spans the top edge of the image.
+  const top = state.deviceFrame.type === 'macos' ? 0 : radius;
   ctx.beginPath();
-  ctx.moveTo(x + radius, y);
-  ctx.lineTo(x + imgWidth - radius, y);
-  ctx.quadraticCurveTo(x + imgWidth, y, x + imgWidth, y + radius);
-  ctx.lineTo(x + imgWidth, y + imgHeight - radius);
-  ctx.quadraticCurveTo(x + imgWidth, y + imgHeight, x + imgWidth - radius, y + imgHeight);
-  ctx.lineTo(x + radius, y + imgHeight);
-  ctx.quadraticCurveTo(x, y + imgHeight, x, y + imgHeight - radius);
-  ctx.lineTo(x, y + radius);
-  ctx.quadraticCurveTo(x, y, x + radius, y);
+  ctx.roundRect(x, y, imgWidth, imgHeight, [top, top, radius, radius]);
   ctx.closePath();
   ctx.clip();
 

@@ -101,6 +101,7 @@ export function registerCommands() {
     { id: 'redo',             label: 'Redo',                  icon: '↷',  run: () => (state.mode === 'board' ? window.__boardRedo?.() : redo(render)) },
     { id: 'duplicate-selection', label: 'Duplicate selection', icon: '⧉', run: () => { if (duplicateSelection()) render(); }, when: () => state.canvasSelection.length > 0 },
     { id: 'select-all-objects',  label: 'Select all objects',  icon: '▦', run: () => { selectAll(); render(); }, when: () => !!state.image },
+    { id: 'focus', label: 'Toggle focus mode', group: 'View', icon: '⛶', keys: 'F', run: () => document.getElementById('l-focus').click() },
     { id: 'theme-dark',       label: 'Theme: Dark',           icon: '🌙', run: () => applyTheme('dark') },
     { id: 'theme-light',      label: 'Theme: Light',          icon: '☀️', run: () => applyTheme('light') },
     // v35 — Before / After Compare.

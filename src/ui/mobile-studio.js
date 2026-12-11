@@ -22,7 +22,7 @@ let dock = null;
 let detent = 'peek';
 
 function currentGroup() {
-  try { return localStorage.getItem(ACTIVE_KEY) || 'import'; } catch (e) { return 'import'; }
+  try { return localStorage.getItem(ACTIVE_KEY) || 'adjust'; } catch (e) { return 'import'; }
 }
 
 function markActive(group) {
@@ -40,7 +40,7 @@ function setDetent(name, { haptic = true } = {}) {
 }
 
 // Choose a group then raise the sheet so its controls are reachable.
-function openGroup(group) {
+export function openGroup(group) {
   setGroup(group);
   markActive(group);
   if (detent === 'peek') setDetent('half', { haptic: false });
@@ -62,6 +62,7 @@ function buildDock() {
     // Clone the rail button's icon+label so the two never drift.
     btn.innerHTML = src ? src.innerHTML : `<span>${group}</span>`;
     btn.setAttribute('aria-label', group);
+    btn.setAttribute('aria-pressed', String(group === currentGroup()));
     btn.addEventListener('click', () => openGroup(group));
     dock.appendChild(btn);
   });
@@ -74,6 +75,14 @@ function buildHandle() {
   const handle = document.createElement('div');
   handle.className = 'sheet-handle';
   handle.setAttribute('role', 'button');
+  handle.tabIndex = 0;
+  handle.addEventListener('keydown', event => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      event.stopPropagation();
+      setDetent(detent === 'full' ? 'peek' : 'full');
+    }
+  });
   handle.setAttribute('aria-label', 'Resize panel');
   sheet.prepend(handle);
   bindGestures(handle);
@@ -119,6 +128,10 @@ function bindGestures(handle) {
       const dx = e.clientX - startX;
       if (Math.abs(dx) > 40) cycleGroup(dx < 0 ? 1 : -1);
       else setDetent(detent, { haptic: false });
+      return;
+    }
+    if (axis === null) {
+      setDetent(detent === 'full' ? 'peek' : 'full');
       return;
     }
     // Momentum: a firm flick biases toward the next detent in its direction.

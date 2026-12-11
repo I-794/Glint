@@ -2,28 +2,23 @@
 //
 // When a *returning* user opens the studio after a version bump, slide in a
 // small, non-blocking card with the latest release's highlights, then mark the
-// version seen so it shows at most once per release. Brand-new users get the
-// first-run welcome tour instead (welcome.js) and never see this — the two are
-// mutually exclusive.
+// version seen so it shows at most once per release. First-time visitors start directly on the canvas.
 //
 // Per-release upkeep: bump CURRENT_VERSION and replace WHATS_NEW with the new
 // release's highlights — same checklist step as the editor version badge and
 // the changelog page.
 
-const CURRENT_VERSION = '42.0';
+const CURRENT_VERSION = '43.0-preview';
 const LASTSEEN_KEY = 'glint_lastseen_version';
 const WELCOME_KEY  = 'glint_welcome_v1';   // set by welcome.js on dismissal
 
 // Latest release only — the newest version’s highlights, not an accumulation.
 const WHATS_NEW = {
-  heading: "v42 · Junction",
+  heading: "Lumen",
   items: [
-    { title: 'Tours that branch',
-      desc: 'In Tour mode, pick where each hotspot goes: the next step or any page. Back retraces the path, and the board shows the jumps as arrows.' },
-    { title: 'Share a Roll or your Pins',
-      desc: 'Both open as a gallery anyone can browse. Links can now last a day, a week or a month.' },
-    { title: 'Print PDF and tilt-shift',
-      desc: 'Export on real paper sizes with bleed and crop marks. Bokeh can keep one band sharp, and Motion Studio can pull the focus.' }
+    { title: 'Meet the dock', desc: 'Pick a tool below the canvas. Press F for a clear view.' },
+    { title: 'Lumen Looks', desc: 'In Adjust, choose a finish or try a palette from your screenshot.' },
+    { title: 'Live export', desc: 'Preview the file and check its size before downloading.' }
   ]
 };
 
@@ -64,7 +59,7 @@ export function bindWhatsNew() {
   if (lastseen === CURRENT_VERSION) return;   // already saw this version's card
 
   // Brand-new user (no prior version seen and the welcome tour hasn't run yet):
-  // the first-run tour is their intro, so silently mark seen and stay quiet.
+  // silently mark seen and stay quiet.
   if (!lastseen && !welcomeSeen) {
     try { localStorage.setItem(LASTSEEN_KEY, CURRENT_VERSION); } catch (e) {}
     return;

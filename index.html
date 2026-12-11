@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <meta name="description" content="Glint is a browser-based screenshot studio. Backgrounds, device frames, App Store screenshot sets, brand kits, generative AI edits, annotations, liquid glass, and video to MP4. Free, no account.">
-    <title>Glint · Screenshot Studio</title>
+    <title>Glint Lumen · Screenshot Studio</title>
 
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Glint">
     <meta property="og:url" content="__OG_BASE__/">
-    <meta property="og:title" content="Glint · Screenshot Studio">
+    <meta property="og:title" content="Glint Lumen · Screenshot Studio">
     <meta property="og:description" content="Glint is a browser screenshot studio. Turn raw screenshots into finished, on-brand images, free in your browser.">
     <meta property="og:image" content="__OG_BASE__/og.png?v=3">
     <meta property="og:image:secure_url" content="__OG_BASE__/og.png?v=3">
@@ -19,7 +19,7 @@
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="Glint, the browser-based screenshot studio">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Glint · Screenshot Studio">
+    <meta name="twitter:title" content="Glint Lumen · Screenshot Studio">
     <meta name="twitter:description" content="Glint is a browser screenshot studio. Turn raw screenshots into finished, on-brand images, free in your browser.">
     <meta name="twitter:image" content="__OG_BASE__/og.png?v=3">
     <meta name="theme-color" content="#0d0d0f">
@@ -29,40 +29,69 @@
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/site.css">
     <style>
-        /* v40 homepage, Apple product-page language. Built under the taste-skill.
-           Read: launch-style product page for makers who ship screenshots, premium
-           consumer feel; dials VARIANCE 7 / MOTION 6 / DENSITY 3. Dark only, one amber
-           accent, ink on amber. Layout families: centered poster hero, scroll-lit
-           statement, highlights carousel, tabbed closer look, bento facts, link list,
-           centered close. Tokens and shared components live in /site.css. */
-
         .home h1, .home h2, .home h3 { font-weight: 600; color: var(--ink); }
         .sec { padding-block: clamp(72px, 11vw, 150px); }
         .sec-title { font-size: clamp(34px, 5vw, 60px); letter-spacing: -0.035em; line-height: 1.04; margin-bottom: clamp(32px, 4vw, 56px); }
         .more-link { font-size: 17px; font-weight: 500; color: var(--accent); }
         .more-link:hover { text-decoration: underline; text-underline-offset: 4px; }
 
-        /* Hero: centered, one moment. The product shot grows as it scrolls in. */
-        .hero { text-align: center; padding-top: clamp(48px, 7vw, 88px); overflow: hidden; }
-        .hero .brandline { display: inline-flex; align-items: center; gap: 12px; color: var(--ink); }
-        .hero .hero-mark { width: 40px; height: 40px; }
-        .hero .name { font-size: clamp(19px, 2vw, 24px); font-weight: 600; color: var(--ink-2); letter-spacing: -0.01em; margin-bottom: 10px; }
-        .hero h1 { font-size: clamp(48px, 8.4vw, 104px); letter-spacing: -0.05em; line-height: 1; margin-bottom: 22px; }
-        .hero h1 em { font-style: normal; color: var(--accent); }
-        .hero .sub { font-size: clamp(18px, 1.8vw, 22px); line-height: 1.45; color: var(--ink-2); max-width: 38ch; margin: 0 auto 30px; }
-        .hero .actions { display: flex; justify-content: center; align-items: center; gap: 28px; flex-wrap: wrap; }
-        .hero-shot { position: relative; margin: clamp(48px, 6vw, 80px) auto 0; max-width: 1120px; padding-inline: clamp(16px, 4vw, 40px); }
-        .hero-shot::before { content: ''; position: absolute; inset: 18% 8% -6%; z-index: -1; background: radial-gradient(closest-side, rgba(242,169,59,0.22), transparent 75%); filter: blur(30px); }
-        .hero-shot .glint { border-radius: var(--r-card); border: 1px solid var(--glass-line); box-shadow: var(--shadow-product); transform-origin: 50% 0; }
-        .hero-shot img { display: block; width: 100%; height: auto; }
-
-        /* Statement: each line lights up as it reaches the middle of the screen. */
-        /* The safelight: the one section that switches to amber, like a darkroom
-           under its safelight. Ink on amber; the lines darken as they reach the
-           middle of the screen. */
-        .statement { background: var(--accent); color: var(--on-accent); }
-        .statement p { font-family: var(--font-display); font-size: clamp(30px, 4.6vw, 58px); font-weight: 600; letter-spacing: -0.03em; line-height: 1.12; max-width: 26ch; color: var(--on-accent); }
-        .statement span { display: block; }
+        body:has(.home)::before { display: none; }
+        body:has(.home) { --bg: #0c0c0e; --accent: #ffb340; }
+        body:has(.home) nav:not(.open) .btn-primary { padding: 8px 17px; font-size: 14px; }
+        .hero { text-align: center; padding: clamp(46px, 5vw, 78px) 0 clamp(85px, 10vw, 140px); overflow: hidden; }
+        .hero .name { display: inline-flex; align-items: center; gap: 8px; font-size: 16px; color: #ffbe69; font-weight: 500; letter-spacing: -.01em; margin-bottom: 14px; }
+        .hero h1 { font-size: clamp(52px, 7.35vw, 108px); line-height: 1.04; letter-spacing: -.057em; margin: 0 auto 16px; }
+        .hero h1 em { font-style: normal; color: var(--accent); background: linear-gradient(105deg,#ffe2a0,#ffae45 48%,#ff744d); background-clip: text; -webkit-text-fill-color: transparent; }
+        .hero .sub { font-size: clamp(18px, 1.55vw, 23px); line-height: 1.45; color: #b7b7bf; margin: 0 auto 26px; letter-spacing: -.022em; }
+        .hero .actions { display: flex; justify-content: center; align-items: center; gap: 24px; }
+        .hero .actions a { font-size: 17px; }
+        .hero .actions .btn { padding: 13px 24px; }
+        .hero .more-link { color: var(--ink); display: inline-flex; align-items: center; gap: 5px; }
+        .lumen-demo { width: min(94%, 1080px); margin: clamp(38px,4vw,64px) auto 0; position: relative; isolation: isolate; container-type: inline-size; }
+        .lumen-demo::before { content:''; position: absolute; inset: 6% 3%; z-index:-1; border-radius: 25%; background: var(--light); filter: blur(90px); opacity:.26; transition: background .35s; }
+        .sample-stage { position: relative; border-radius: clamp(17px,2.25vw,32px); overflow:hidden; display:grid; place-items:center; background: linear-gradient(130deg, #ffcb6d, #da4839); aspect-ratio: 16/9; }
+        .sample-stage canvas { width:100%; height:100%; position:absolute; }
+        .sample-window { width:73%; overflow:hidden; border-radius: 1.5cqw; position:relative; box-shadow:0 2cqw 4cqw #160c207a,0 0 0 1px #ffffff42; transition:width .32s var(--ease); }
+        .sample-window img { display:block; width:100%; height:auto; }
+        .window-bar { height:3.33cqw; display:grid; place-items:center; color:#dcdce0; font-size:1.16cqw; background:linear-gradient(#2d2d2d,#1e1e1e); position:relative; }
+        .window-bar::before { content:''; position:absolute; left:1.1cqw; width:1cqw; height:1cqw; border-radius:50%; background:#ff5f57; box-shadow:1.65cqw 0 #ffbd2e,3.3cqw 0 #28ca42; }
+        [data-frame="light"] .window-bar { background:linear-gradient(#f6f6f7,#dadade); color:#333; }
+        [data-frame="none"] .window-bar { display:none; }
+        [data-frame="none"] .sample-window { width:79%; }
+        .sample-dock { display:inline-flex; align-items:center; justify-content:center; gap:14px; padding:9px 16px; position:relative; margin-top:-26px; border-radius:40px; border:1px solid #ffffff30; background:#212125e6; box-shadow:0 12px 32px #0005, inset 0 1px #ffffff17; backdrop-filter:blur(28px) saturate(155%); }
+        .sample-dock :is(select, a) { font: 500 14px var(--font); background:transparent; color:white; border:0; cursor:pointer; }
+        .sample-dock a { padding:6px; white-space:nowrap; }
+        .sample-dock a:hover { color:var(--accent); }
+        .sample-dock select { color-scheme:dark; padding:5px 0; }
+        .sample-dock option { background:#242427; }
+        .swatches { display:flex; align-items:center; padding:0 12px; border-inline:1px solid #fff3; }
+        .swatches button { background:none; border:0; width:38px; height:38px; display:grid; place-items:center; cursor:pointer; }
+        .swatches button::after { content:''; width:26px; height:26px; border-radius:50%; background:var(--swatch); transition:transform .18s; }
+        .swatches button:hover::after { transform:scale(1.09); }
+        .swatches button[aria-pressed=true]::after { outline:2px solid white; outline-offset:2px; }
+        @media(max-width:680px) {
+            .hero { padding-top:48px; }
+            .hero h1 { font-size:clamp(53px,13vw,78px); }
+            .hero h1 em { display:block; }
+            .hero .sub { max-width:26ch; }
+            .hero .actions { gap:17px; }
+            .hero .actions a { font-size:15px; }
+            .hero .actions .btn { padding:13px 19px; }
+            .lumen-demo { width:92%; }
+            .sample-stage { aspect-ratio:1.38; }
+            .sample-window, [data-frame="none"] .sample-window { width:87%; }
+            .window-bar { height:5cqw; font-size:2cqw; }
+            .sample-dock { margin-top:-16px; flex-wrap:wrap; gap:4px 20px; border-radius:24px; padding:8px 18px 10px; }
+            .swatches { order:-1; flex:1 0 100%; justify-content:center; border:0; padding:0; }
+            .swatches button { width:min(43px,12vw); height:41px; }
+        }
+        .look-stage { position: relative; }
+        .look-stage canvas, .look-stage #sample-orbit { display: none; }
+        #look-stage[aria-labelledby="tab-dev"]:has(canvas) { background: radial-gradient(ellipse at 42% 20%, #6888de, #332c6f 70%, #191733); }
+        #look-stage[aria-labelledby="tab-dev"]:has(canvas) img { opacity: 0; }
+        #look-stage[aria-labelledby="tab-dev"] canvas { display:block; position:absolute; inset:0; width:100%; height:100%; }
+        #look-stage[aria-labelledby="tab-dev"] #sample-orbit:not([hidden]) { display:block; position:absolute; bottom:3%; left:34%; width:32%; z-index:1; accent-color:var(--accent); cursor:ew-resize; }
+        .rvg { padding-top: 0; }
 
         /* Raw vs Glint: drag the divider. A transparent range input covers the
            stage, so mouse, touch and keyboard all move it; --pos drives the clip. */
@@ -141,10 +170,6 @@
             .hero .intro > :nth-child(4) { animation-delay: .21s; }
             @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
             @supports (animation-timeline: view()) {
-                .hero-shot .glint { animation: grow linear both; animation-timeline: view(); animation-range: cover 0% cover 50%; }
-                @keyframes grow { from { transform: scale(0.88); } to { transform: none; } }
-                .statement span { color: rgba(20, 20, 22, 0.3); animation: lit linear both; animation-timeline: view(); animation-range: cover 25% cover 50%; }
-                @keyframes lit { to { color: var(--on-accent); } }
             }
         }
 
@@ -181,34 +206,38 @@
 
 <header class="hero">
     <div class="wrap intro">
-        <p class="name brandline"><svg class="hero-mark" aria-hidden="true"><use href="#mark"/></svg>Glint</p>
-        <h1>Screenshots, <em>finished.</em></h1>
-        <p class="sub">Turn raw screenshots into polished, on-brand images. Free, in your browser.</p>
+        <p class="name"><svg width="18" height="18" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M15 0Q16 14 30 16Q16 17 15 32Q13 17 0 16Q13 14 15 0M26 0Q26 5 32 6Q26 6 26 12Q25 6 20 6Q25 5 26 0"/></svg>Glint Lumen</p>
+        <h1>Every pixel, <em>polished.</em></h1>
+        <p class="sub">Beautiful screenshots, right in your browser. Free and private.</p>
         <div class="actions">
-            <a href="/editor/" class="btn btn-primary btn-lg">Open the studio</a>
-            <a href="/glint/" class="more-link">Learn more ›</a>
+            <a href="/editor/" class="btn btn-primary btn-lg">Open Glint <span aria-hidden="true">→</span></a>
+            <a href="#features" class="more-link">Explore features <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></a>
         </div>
     </div>
-    <figure class="hero-shot">
-        <span class="glint"><img src="/shots/hero-editor.webp" alt="The Glint editor framing a dashboard screenshot on a graphite and amber background" loading="eager" fetchpriority="high" width="1280" height="800"></span>
+    <figure class="lumen-demo">
+        <div class="sample-stage">
+            <canvas aria-hidden="true" width="1920" height="1080"></canvas>
+            <div class="sample-window">
+                <div class="window-bar">Weather</div>
+                <img src="/shots/weather.webp" alt="A weather app showing sunset over Yosemite Valley" fetchpriority="high" width="1800" height="960">
+            </div>
+        </div>
+        <figcaption class="sample-dock">
+            <select aria-label="Window frame">
+                <option value="dark">Dark frame</option>
+                <option value="light">Light frame</option>
+                <option value="none">No frame</option>
+            </select>
+            <div class="swatches" role="group" aria-label="Background"></div>
+            <a href="/editor/?sample=weather">Edit sample <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14L14 2M4 2h10v10" stroke="currentColor" stroke-width="1.7" fill="none"/></svg></a>
+        </figcaption>
     </figure>
 </header>
-
-<section class="sec statement">
-    <div class="wrap">
-        <p>
-            <span>Paste a screenshot.</span>
-            <span>Pick a look.</span>
-            <span>Ship it.</span>
-            <span>No install, no account, nothing to wait for.</span>
-        </p>
-    </div>
-</section>
-
+<script type="module" src="/src/lumen-home.js"></script>
 <section class="sec rvg">
     <div class="wrap">
         <h2 class="sec-title">From raw to ready.</h2>
-        <p class="sec-sub">Drag across a real capture and the same capture finished in Glint.</p>
+        <p class="sec-sub">Drag the slider to compare the original screenshot with the finished image.</p>
         <div class="rvg-stage" id="rvg">
             <img src="/shots/compare-raw.webp" alt="A plain dashboard screenshot, as captured" loading="lazy" width="1600" height="1000">
             <img class="fin" src="/shots/compare-finished.webp" alt="The same dashboard finished in Glint: a dark browser frame on a graphite and amber background" loading="lazy" width="1600" height="1000">
@@ -221,7 +250,7 @@
 </section>
 
 <section class="sec hl" id="features" style="padding-top:0;" aria-roledescription="carousel" aria-label="Highlights">
-    <div class="wrap"><h2 class="sec-title">Get the highlights.</h2></div>
+    <div class="wrap"><h2 class="sec-title">One screenshot, many uses.</h2></div>
     <div class="hl-track" id="hl-track" tabindex="0">
         <article class="hl-card">
             <div class="txt"><h3>Device frames and 3D tilt. <b>Any screen, held up at the right angle.</b></h3></div>
@@ -256,7 +285,7 @@
 
 <section class="sec" id="closer" style="padding-top:0;">
     <div class="wrap">
-        <h2 class="sec-title">Take a closer look.</h2>
+        <h2 class="sec-title">Make it yours.</h2>
         <div class="look">
             <div class="look-text">
                 <div class="look-tabs" role="tablist" aria-label="Glint tools">
@@ -265,6 +294,7 @@
                     <button type="button" class="look-tab" role="tab" id="tab-ld" aria-controls="look-stage" aria-selected="false" tabindex="-1" data-i="2">Light and dark</button>
                     <button type="button" class="look-tab" role="tab" id="tab-cv" aria-controls="look-stage" aria-selected="false" tabindex="-1" data-i="3">Curves and Looks</button>
                     <button type="button" class="look-tab" role="tab" id="tab-roll" aria-controls="look-stage" aria-selected="false" tabindex="-1" data-i="4">The Roll</button>
+                    <button type="button" class="look-tab" role="tab" id="tab-agent" aria-controls="look-stage" aria-selected="false" tabindex="-1" data-i="5">Design Agent</button>
                 </div>
                 <p class="look-desc" id="look-desc" aria-live="polite">Warm gradients, soft shadows and rounded corners, applied in one click.</p>
             </div>
@@ -274,6 +304,8 @@
                 <img src="/shots/glossifier-modes.webp" alt="A task board split down the middle, light on the left and dark on the right" loading="lazy" width="1280" height="600" data-desc="Flip a light screenshot to dark, or dark to light, and keep the original to compare.">
                 <img src="/shots/focus-curves.webp" alt="The same dashboard before and after a curves grade" loading="lazy" width="1280" height="600" data-desc="Curves and levels for a precise grade. Save it as a Look and reuse it anywhere.">
                 <img src="/shots/roll-develop.webp" alt="Three screenshots developed with one design: a phone, a dashboard and a landing page" loading="lazy" width="1280" height="600" data-desc="Style one shot, then develop a whole roll of them with the same design.">
+                <img src="/shots/agent-styled.webp" alt="A fitness app with a warm gradient and phone frame" loading="lazy" width="1000" height="600" data-desc="Ask the optional Design Agent for a warm sunset gradient and a phone frame. Fine-tune the result in the inspector.">
+                <input id="sample-orbit" type="range" min="-60" max="60" value="-22" aria-label="Rotate laptop" hidden>
             </div>
         </div>
     </div>
@@ -281,11 +313,11 @@
 
 <section class="sec" style="padding-top:0;">
     <div class="wrap">
-        <h2 class="sec-title">Everything included.</h2>
+        <h2 class="sec-title">Yours to keep.</h2>
         <div class="facts">
             <article class="fact free reveal">
                 <div class="big">$0</div>
-                <p><strong>Free, forever.</strong> Glint is open source, and every tool in the studio is free to use.</p>
+                <p><strong>Free and open source.</strong> Edit locally in your browser. Only share or use cloud features when you choose.</p>
             </article>
             <article class="fact acct reveal">
                 <div class="big">0</div>

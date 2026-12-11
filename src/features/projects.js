@@ -638,6 +638,8 @@ function setSavedStatus(ts) {
 function renderPanel() {
   const nameEl = document.getElementById('projects-current-name');
   const active = getActive();
+  const title = document.querySelector('#l-project span');
+  if (title) title.textContent = active?.name || 'Untitled';
   if (nameEl) nameEl.textContent = active ? active.name : 'No project — edits autosave to a new one';
 
   const list = document.getElementById('projects-list');
@@ -705,6 +707,12 @@ function closeVersionsModal() {
 }
 
 // ── Bind ─────────────────────────────────────────────────────────────────────
+// The demo must never autosave over the last open project.
+export function startSampleProject() {
+  flushPendingSave();
+  activeId = null;
+}
+
 export function bindProjects() {
   try { activeId = localStorage.getItem(ACTIVE_KEY) || null; } catch (e) { activeId = null; }
 

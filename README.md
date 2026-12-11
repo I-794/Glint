@@ -28,6 +28,17 @@
 
 ---
 
+## Lumen preview
+
+Run `npm ci` and `npm run dev`. Try the interactive example on the homepage or open `/editor/?sample=weather` directly. The sample saves as a separate local project.
+
+- Pick a tool in the dock to open its inspector. On phones, drag or tap the sheet handle to resize it.
+- Open **Adjust** for Lumen Looks and palettes sampled from your screenshot. Hover to preview a Look and click to apply it.
+- Press **F** for focus mode and **Esc** to return. Find Simple and Pro modes, the theme switcher and the tour in the **…** menu.
+- **Export** previews the encoded image. Destination presets fit the complete composition inside the selected dimensions. **More options** opens the existing export tools. **Cmd/Ctrl+S** still exports directly.
+
+Run `npm run check` for the repository checks. With a local server running, use `node scripts/test-lumen.mjs` for the Chromium smoke tests. Set `GLINT_URL` for a different server or `CHROMIUM_PATH` for a system Chromium binary.
+
 ## What it is
 
 Glint is a full screenshot and mockup studio that runs entirely in your browser.

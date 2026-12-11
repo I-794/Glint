@@ -1231,7 +1231,7 @@ button.account-pill:focus-visible { outline: 2px solid var(--accent-line); outli
    groups doesn't re-animate every time. */
 .sidebar-section { animation: none; }
 
-@media (max-width: 860px) {
+@media (max-width: 767px) {
     .tool-rail { display: none; }
 }
 

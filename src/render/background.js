@@ -1,3 +1,4 @@
+import { drawLumen } from '../state/lumen.js';
 import { state } from '../state/state.js';
 import { hexToRgba } from '../utils/color.js';
 
@@ -86,6 +87,7 @@ function drawPattern(ctx, canvas) {
 }
 
 function drawGradient(ctx, canvas) {
+  if (state.gradient.type === 'lumen') return drawLumen(ctx, canvas, state.gradient);
   let g;
   if (state.gradient.type === 'linear') {
     const angle = state.gradient.angle * Math.PI / 180;

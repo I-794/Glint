@@ -25,7 +25,7 @@ export function loadImageFromSrc(src) {
     if (el.zoomControls) el.zoomControls.style.display = 'flex';
     saveStateToHistory('New screenshot');
     render();
-    showNotification('Image loaded successfully!', 'success');
+    showNotification('Image loaded', 'success', { duration: 1000 });
   };
   img.src = src;
 }

@@ -40,8 +40,9 @@ export function setZoom(z, anchorXFrac, anchorYFrac) {
   const oldZ = state.view.zoom;
   const newZ = clampZoom(z);
   const vp = el.canvasViewport.getBoundingClientRect();
-  const ax = (anchorXFrac == null ? 0.5 : anchorXFrac) * vp.width;
-  const ay = (anchorYFrac == null ? 0.5 : anchorYFrac) * vp.height;
+  // The wrapper scales around its centre. Keep that centre stable for +/−.
+  const ax = ((anchorXFrac ?? .5) - .5) * vp.width;
+  const ay = ((anchorYFrac ?? .5) - .5) * vp.height;
   state.view.panX = ax - (ax - state.view.panX) * (newZ / oldZ);
   state.view.panY = ay - (ay - state.view.panY) * (newZ / oldZ);
   state.view.zoom = newZ;
@@ -181,7 +182,7 @@ export function renderMinimap() {
   if (!el.minimap || !el.minimapCanvas) return;
   if (!state.image || !minimapEnabled) { el.minimap.classList.remove('visible'); return; }
 
-  const cw = el.previewCanvas.width, ch = el.previewCanvas.height;
+  const cw = el.previewCanvas.clientWidth, ch = el.previewCanvas.clientHeight;
   const vp = el.canvasViewport.getBoundingClientRect();
   const z = state.view.zoom;
   const visW = vp.width / z, visH = vp.height / z;
@@ -189,7 +190,7 @@ export function renderMinimap() {
   // The minimap only earns its place when part of the canvas is off-screen
   // (i.e. you're zoomed in). At Fit/100% the whole canvas is visible, so the
   // minimap is just clutter floating over the artwork — hide it.
-  if (visW >= cw - 1 && visH >= ch - 1) { el.minimap.classList.remove('visible'); return; }
+  if (!cw || !ch || (visW >= cw - 1 && visH >= ch - 1)) { el.minimap.classList.remove('visible'); return; }
   el.minimap.classList.add('visible');
 
   const mctx = el.minimapCanvas.getContext('2d');
@@ -199,7 +200,8 @@ export function renderMinimap() {
   const r = Math.min(mw / cw, mh / ch);
   const dw = cw * r, dh = ch * r;
   mctx.drawImage(el.previewCanvas, (mw - dw) / 2, (mh - dh) / 2, dw, dh);
-  const offsetX = -state.view.panX / z, offsetY = -state.view.panY / z;
+  const offsetX = (cw - visW) / 2 - state.view.panX / z;
+  const offsetY = (ch - visH) / 2 - state.view.panY / z;
   const vx = (offsetX / cw) * dw + (mw - dw) / 2;
   const vy = (offsetY / ch) * dh + (mh - dh) / 2;
   const vw = (visW / cw) * dw;

@@ -9,6 +9,8 @@ import { rollDefaults } from '../render/roll-core.js';              // v37 (DOM-
 import { colorToolsDefaults } from '../render/curves-core.js'; // v38 (DOM-free)
 import { modeFlipDefaults } from '../render/mode-flip-core.js'; // v39 (DOM-free)
 
+import { finishPatch, finishes } from './lumen.js';
+
 export const state = {
   image: null,
   svgCode: null,
@@ -53,20 +55,16 @@ export const state = {
   // quality; loop is gif.js `repeat` (-1 = once, 0 = forever). fps stays on
   // state.video.fps (the existing Frame rate control).
   exportMotion: { resolution: 1, quality: 'high', loop: 0 },
-  gradient: { type: 'linear', angle: 135, colors: ['#667eea', '#764ba2'], positions: [0, 100] },
-  padding: 60,
+  ...finishPatch(finishes.Glow),
   scale: 100,
-  borderRadius: 12,
   showBorder: false,
   borderWidth: 2,
   borderColor: '#ffffff',
-  shadow: { blur: 40, spread: 10, opacity: 30, x: 0, y: 10, color: '#000000' },
   // v14 — mirrored reflection beneath the device/subject. length = fraction of
   // subject height that is mirrored; gap = px between subject and reflection.
   reflection: { enabled: false, opacity: 0.35, length: 0.5, gap: 8 },
   canvas: { width: 1200, height: 675 },
   theme: 'dark',
-  bgMode: 'gradient',
   bgColor: '#1a1a2e',
   bgImage: null,
   // v16.2 — tiled pattern background. Active only when bgMode === 'pattern', so

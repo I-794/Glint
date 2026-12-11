@@ -7,13 +7,14 @@ import { state } from './state/state.js';
 import { onHistoryChange, undo, redo } from './state/history.js';
 import { initElements, el } from './ui/elements.js';
 import { loadSavedTheme, applyTheme } from './ui/theme.js';
-import { showNotification } from './ui/notification.js';
+import { bindLumen } from './features/lumen.js';
 import { render } from './render/render.js';
 
 import { bindUploadEvents } from './features/upload.js';
 import { bindUrlLoad } from './features/url-load.js';
 import { bindExtraImagesEvents } from './features/extra-images.js';
-import { exportImage, copyToClipboard, exportAsHTML } from './features/export.js';
+import { bindLiveExport } from './features/live-export.js';
+import { copyToClipboard, exportAsHTML } from './features/export.js';
 import { bindCanvasTools, setTool } from './features/canvas-tools.js';
 import { bindContextMenu } from './features/context-menu.js';
 import { bindAssetLibrary } from './features/asset-library.js';
@@ -104,14 +105,12 @@ function bindHeader() {
   el.themeToggleBtn.addEventListener('click', () => applyTheme(state.theme === 'dark' ? 'light' : 'dark'));
   el.undoBtn.addEventListener('click', () => undo(render));
   el.redoBtn.addEventListener('click', () => redo(render));
-  el.exportBtn.addEventListener('click', exportImage);
+  bindLiveExport();
   if (el.copyClipboardBtn) el.copyClipboardBtn.addEventListener('click', copyToClipboard);
   if (el.exportHtmlBtn) el.exportHtmlBtn.addEventListener('click', exportAsHTML);
 }
 
 function setInitialActivePresets() {
-  document.querySelectorAll('.preset-button[data-preset="sunset"]').forEach(b => b.classList.add('active'));
-  document.querySelectorAll('.shadow-preset-btn[data-shadow="soft"]').forEach(b => b.classList.add('active'));
   document.querySelectorAll('.layout-btn[data-layout="free"]').forEach(b => b.classList.add('active'));
   document.querySelectorAll('.align-btn[data-align="center"]').forEach(b => b.classList.add('active'));
   document.querySelectorAll('.scene-tile[data-scene=""]').forEach(t => t.classList.add('active'));
@@ -222,7 +221,7 @@ function init() {
   applyTransform();
   setTool('select');
 
-  showNotification('Glint loaded. Drag, paste, or upload an image to begin.', 'success');
+  bindLumen();
   bindLookLink();       // v39.5 — /editor/?look=<name> opens with a Gallery look applied
 }
 

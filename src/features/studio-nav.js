@@ -1,19 +1,18 @@
 // v13.5 — Studio workspace navigation.  (v20.1 — explicit grouping + collapsible)
 //
-// The left sidebar is an icon rail + a single contextual panel: each rail tab
+// The bottom dock drives a single contextual inspector. Each tab
 // reveals only its group of panels. Grouping now comes from each section's
 // explicit data-group attribute (set in editor/index.html); a title-substring
 // fallback remains so a section is never orphaned. Sections are collapsible: the
 // title row toggles its body, and the open/closed state persists per section.
 // Every element ID stays put, so feature wiring is unaffected.
 //
-// On narrow screens grouping is disabled (all panels show in one scroll).
+// Phones use the same groups in a draggable bottom sheet.
 //
 // v35 — Simple mode (ui-mode.js) narrows each panel to the sections tagged
 // data-simple in editor/index.html; a footer button lists what Pro adds.
 // revealSection() lets code that jumps to a Pro section show it anyway.
 
-const NARROW = 860;
 const PHONE = 767;   // v23 — at/below this the Mobile Studio dock+sheet take over
 const ACTIVE_KEY = 'glint_studio_group';
 const COLLAPSE_KEY = 'glint_section_collapsed';
@@ -55,7 +54,7 @@ function saveCollapsed(map) {
   try { localStorage.setItem(COLLAPSE_KEY, JSON.stringify(map)); } catch (e) {}
 }
 
-let active = 'import';
+let active = 'adjust';
 let sections = [];
 let simpleOnly = false;
 // Pro sections opened on purpose while in Simple mode (key prompts, Cmd-K).
@@ -65,23 +64,17 @@ function inTier(el) {
   return !simpleOnly || el.hasAttribute('data-simple') || peeked.has(el);
 }
 
-function isNarrow() { return window.innerWidth <= NARROW; }
 export function isPhone() { return window.innerWidth <= PHONE; }
 
 function apply() {
-  const narrow = isNarrow();
+  const narrow = isPhone();
   const rail = document.getElementById('tool-rail');
   const header = document.getElementById('panel-header');
   if (rail) rail.style.display = narrow ? 'none' : '';
   if (header) header.style.display = narrow ? 'none' : '';
 
-  // Desktop groups by the active tab. The 768–860 tablet band shows everything
-  // in one scroll (the rail is hidden there). On phones (<=767) the Mobile
-  // Studio bottom dock drives the active group, so we group again — only the
-  // active group's sections are shown in the bottom sheet.
-  const grouped = !narrow || isPhone();
   sections.forEach(({ el, group, titleEl, redundant }) => {
-    el.style.display = (grouped ? group === active : true) && inTier(el) ? '' : 'none';
+    el.style.display = group === active && inTier(el) ? '' : 'none';
     // Hide a panel's own title when it just repeats the group name (wide only).
     if (redundant && titleEl) {
       titleEl.style.display = narrow ? '' : 'none';
@@ -91,19 +84,21 @@ function apply() {
     }
   });
 
-  document.querySelectorAll('.rail-btn').forEach(b =>
-    b.classList.toggle('active', b.dataset.group === active));
+  document.querySelectorAll('.rail-btn, .mdock-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.group === active);
+    b.setAttribute('aria-pressed', String(b.dataset.group === active));
+  });
   const titleEl = document.getElementById('panel-title');
   if (titleEl) titleEl.textContent = (TABS.find(t => t.id === active) || {}).label || '';
-  renderMoreFooter(grouped);
+  renderMoreFooter();
 }
 
 // v35 — Simple mode footer: "N more tools in Pro mode" with their names.
-function renderMoreFooter(grouped) {
+function renderMoreFooter() {
   const foot = document.getElementById('simple-more');
   if (!foot) return;
   const hidden = simpleOnly
-    ? sections.filter(s => !inTier(s.el) && (!grouped || s.group === active))
+    ? sections.filter(s => !inTier(s.el) && s.group === active)
     : [];
   foot.style.display = hidden.length ? '' : 'none';
   if (!hidden.length) return;
@@ -198,9 +193,10 @@ export function bindStudioNav() {
   document.querySelectorAll('.rail-btn').forEach(b =>
     b.addEventListener('click', () => setGroup(b.dataset.group)));
 
-  active = (() => {
-    try { return localStorage.getItem(ACTIVE_KEY) || 'import'; } catch (e) { return 'import'; }
-  })();
+  try {
+    const saved = localStorage.getItem(ACTIVE_KEY);
+    if (Object.hasOwn(labelByGroup, saved)) active = saved;
+  } catch { /* storage disabled */ }
 
   let rt = null;
   window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(apply, 150); });
