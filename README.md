@@ -1,87 +1,56 @@
+<h1 align="center">
+  <a href="https://snapshotpro.xyz/"><img src=".github/glint.svg" width="100%" alt="Glint"></a>
+</h1>
+
 <p align="center">
-  <a href="https://snapshotpro.xyz"><img src="public/og.png" alt="Glint" width="720"></a>
+  <strong>A free, open-source screenshot and mockup studio for your browser.</strong><br>
+  Paste a screenshot, add a frame, and export it without creating an account.
 </p>
 
-<h1 align="center">Glint</h1>
-
 <p align="center">
-  The browser screenshot studio. Turn a raw screen grab into a polished, on-brand shot in seconds.
-  <br>Free, open source, and private. No account, no install, nothing uploaded.
-</p>
-
-<p align="center">
-  <a href="https://snapshotpro.xyz/editor/"><b>Open the studio →</b></a>
-  &nbsp;·&nbsp;
-  <a href="https://snapshotpro.xyz/tools/">Tools</a>
-  &nbsp;·&nbsp;
-  <a href="https://snapshotpro.xyz/features/">Features</a>
-  &nbsp;·&nbsp;
+  <a href="https://snapshotpro.xyz/editor/"><strong>Open studio →</strong></a> &nbsp;·&nbsp;
+  <a href="https://snapshotpro.xyz/gallery/">Gallery</a> &nbsp;·&nbsp;
   <a href="https://snapshotpro.xyz/changelog/">Changelog</a>
 </p>
 
+## Try a look
+
+Pick a preview to open that style in Glint, then drop in your own screenshot.
+
 <p align="center">
-  <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-4f7cff.svg">
-  <img alt="No signup" src="https://img.shields.io/badge/no%20signup-free%20forever-4f7cff">
-  <img alt="PWA" src="https://img.shields.io/badge/PWA-installable%2C%20offline-5a3cff">
-  <img alt="Runs in the browser" src="https://img.shields.io/badge/runs-in%20your%20browser-2348ff">
+  <a href="https://snapshotpro.xyz/editor/?look=amber-flare"><img width="32%" src="public/shots/amber-flare.webp" alt="Try Amber flare, a dashboard in a dark browser frame with amber lighting"></a>
+  <a href="https://snapshotpro.xyz/editor/?look=device-mockup"><img width="32%" src="public/shots/device-mockup.webp" alt="Try Device mockup, a phone with a reflection on a blue background"></a>
+  <a href="https://snapshotpro.xyz/editor/?look=warm-gradient"><img width="32%" src="public/shots/warm-gradient.webp" alt="Try Warm gradient, a task board with a soft shadow on a coral background"></a>
 </p>
 
----
+## What you can make
 
-## What it is
+- **Product screenshots.** Put a screenshot in a browser or 3D device frame. Adjust the lighting and export a PNG, JPEG, or WebP.
+- **Walkthroughs.** Mark up a screen with arrows and numbered steps, blur private details, or connect screens into a branching tour.
+- **Store listings.** Style a batch of screenshots once and download every size in a ZIP. For localized sets, Merge Studio can generate a version per CSV row.
+- **Demos and handouts.** Animate a scene as a GIF or MP4, share an interactive before-and-after slider, or export a print PDF with bleed and crop marks.
 
-Glint is a full screenshot and mockup studio that runs entirely in your browser.
-Drop in a screen, and it is already framed and padded. From there you can add device
-mockups, backgrounds, annotations, color grading, motion, and AI, then export anywhere it
-needs to go. Everything renders locally on your machine and bakes into the export, so what
-you see is exactly what you download.
+[Features](https://snapshotpro.xyz/features/) · [Tools](https://snapshotpro.xyz/tools/) · [Chrome extension](https://snapshotpro.xyz/extension/)
 
-**[Open the studio →](https://snapshotpro.xyz/editor/)**
+**Privacy.** Editing, background removal, text recognition, and file exports run locally. Share links upload rendered images, titles, and tour text. Anyone with the link can view them. Online AI tools send relevant prompts and images to the provider. [Read the privacy guide](https://snapshotpro.xyz/privacy/).
 
-## Why people use it
+## Run locally
 
-- **Free and open source.** The whole studio is free, and the source is right here.
-- **No account, no install.** Open a tab and start. Nothing is uploaded unless you choose a cloud feature.
-- **Private by default.** Editing, background removal, and OCR all run on your device.
-- **One canvas, every output.** Stills, social sizes, store sets, GIFs, and video all come from the same scene.
-- **Installable PWA.** Works fully offline after the first load.
+Use Node.js 22 and npm, the same setup as [CI](.github/workflows/ci.yml).
 
-## Features
-
-- **Device mockups** — iPhone, iPad, Pixel, MacBook, Apple Watch, Studio Display, plus browser and OS window frames. Flat, tilted, or real WebGL 3D you can orbit, light, and spin-export.
-- **Backgrounds** — solid, gradient, mesh, pattern, image, or transparent.
-- **Color engine** — filters, custom palettes with harmony generation, cinematic grades, duotone, and color mapping.
-- **Effects** — drop shadows, reflections, perspective tilt, liquid glass, film grain, and spotlight.
-- **Annotation and redaction** — arrows, shapes, numbered markers, text, and blur or pixelate to hide private data.
-- **Text and brand** — rich text overlays, watermark, logo, and a reusable brand kit.
-- **AI (optional)** — a design agent that composes a look from a sentence, background generation, subject isolation, OCR, vision, outpaint, and magic eraser.
-- **Motion** — Ken Burns, per-element animation, a timeline, in-browser screen recording, and GIF or MP4 export.
-- **Output** — PNG, JPEG, WebP, GIF, MP4, multi-page PDF decks, and ZIP for batches and App Store sets at every store size.
-- **Projects** — save and version history, kept in your browser. A Cmd-K command palette ties it together.
-
-See the full list at [snapshotpro.xyz/features](https://snapshotpro.xyz/features/).
-
-## Develop
-
-```bash
-npm install
-npm run dev      # dev server at http://localhost:5173
-npm run build    # production build to dist/
-npm run preview  # serve the built dist/
+```sh
+git clone https://github.com/I-794/Glint.git
+cd Glint
+npm ci
+npm run dev
 ```
 
-Vanilla JavaScript and Vite, no framework. The editor lives at `/editor/`; the marketing and
-info pages are separate Vite inputs (see `rollupOptions.input` in `vite.config.js`). 3D mockups
-use three.js, optional AI runs through Vercel serverless functions in `api/`, and optional
-sign-in (Clerk) with a small Postgres database (Neon) counts hosted AI credits. Architecture notes are in [`CLAUDE.md`](CLAUDE.md); deployment is in
-[`DEPLOY.md`](DEPLOY.md).
+Open [the local editor](http://localhost:5173/editor/). The core studio works without API keys. Vite serves the frontend only, so share links and hosted AI need the [optional backend](docs/BACKEND.md).
 
-## Contributing
+## Contribute
 
-Issues and pull requests are welcome. If you are adding a feature, a good place to start is the
-`bind*` pattern in `src/features/` and the single `render()` pipeline described in `CLAUDE.md`.
-Found a bug or have an idea? [Open an issue](https://github.com/I-794/Glint/issues).
+Glint uses vanilla JavaScript, Canvas, and Vite. Start with the [contributor guide](docs/CONTRIBUTING.md) for a map of the code and testing tips. Run `npm run check` to lint, check for unused code, run regression tests, and build.
 
-## License
+[Report a bug](https://github.com/I-794/Glint/issues/new) · [Documentation](docs/) · [Deploy Glint](docs/DEPLOY.md)
 
-[MIT](LICENSE) © Charlie L.
+[MIT license](LICENSE) © Charlie Lichterman

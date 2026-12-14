@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1100 252" width="1100" height="252" role="img" aria-labelledby="title">
+  <title id="title">Glint</title>
+  <defs>
+    <linearGradient id="tile" x2="1" y2="1">
+      <stop stop-color="#f6bb5e"/>
+      <stop offset="1" stop-color="#e8613a"/>
+    </linearGradient>
+    <radialGradient id="light">
+      <stop stop-color="#ffa834"/>
+      <stop offset=".22" stop-color="#e8613a" stop-opacity=".62"/>
+      <stop offset=".53" stop-color="#c47a14" stop-opacity=".21"/>
+      <stop offset="1" stop-color="#c47a14" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="frame"><rect width="1100" height="252" rx="20"/></clipPath>
+    <!-- The four-point mark from public/favicon.svg, centered at the origin. -->
+    <path id="spark" d="M0 -21C2 -7 7 -2 21 0C7 2 2 7 0 21C-2 7 -7 2 -21 0C-7 -2 -2 -7 0 -21Z"/>
+    <g id="rays">
+      <use xlink:href="#spark" transform="rotate(0) scale(1.000)"/>
+      <use xlink:href="#spark" transform="rotate(3) scale(1.060)"/>
+      <use xlink:href="#spark" transform="rotate(6) scale(1.124)"/>
+      <use xlink:href="#spark" transform="rotate(9) scale(1.191)"/>
+      <use xlink:href="#spark" transform="rotate(12) scale(1.262)"/>
+      <use xlink:href="#spark" transform="rotate(15) scale(1.338)"/>
+      <use xlink:href="#spark" transform="rotate(18) scale(1.419)"/>
+      <use xlink:href="#spark" transform="rotate(21) scale(1.504)"/>
+    </g>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="1100" height="252" fill="#0d0d0f"/>
+    <g transform="translate(852 126)">
+      <circle r="361" fill="url(#light)"/>
+      <g fill="none" stroke="#ffc871">
+        <use xlink:href="#rays" transform="rotate(0) scale(2.000)" stroke-width="0.530" opacity="1.00"/>
+        <use xlink:href="#rays" transform="rotate(24) scale(3.188)" stroke-width="0.333" opacity="0.86"/>
+        <use xlink:href="#rays" transform="rotate(48) scale(5.081)" stroke-width="0.209" opacity="0.72"/>
+        <use xlink:href="#rays" transform="rotate(72) scale(8.098)" stroke-width="0.131" opacity="0.58"/>
+        <use xlink:href="#rays" transform="rotate(96) scale(12.907)" stroke-width="0.082" opacity="0.44"/>
+        <use xlink:href="#rays" transform="rotate(120) scale(20.571)" stroke-width="0.052" opacity="0.30"/>
+      </g>
+      <use xlink:href="#spark" transform="scale(1.65)" fill="#fff6dc"/>
+    </g>
+    <g transform="translate(72 70) scale(1.75)">
+      <rect width="64" height="64" rx="15" fill="url(#tile)"/>
+      <use xlink:href="#spark" x="32" y="32" fill="#141416"/>
+      <circle cx="46.5" cy="17.5" r="3" fill="#141416"/>
+    </g>
+    <!-- Funnel Display 650, outlined so the wordmark renders without web fonts. -->
+    <g transform="translate(204 173) scale(.113 -.113)" fill="#f2f2f0">
+      <path transform="translate(0)" d="M444 -12Q327 -12 237 40Q148 93 98 187Q48 281 48 404Q48 530 99 624Q151 718 245 770Q339 822 463 822Q563 822 640 788Q716 755 765 691Q814 628 827 540H659Q648 607 596 643Q545 680 463 680Q386 680 329 646Q271 613 240 550Q209 488 209 403Q209 317 241 254Q273 191 330 156Q388 121 464 121Q523 121 569 141Q616 160 643 193Q670 226 670 268V302H450V427H706Q766 427 796 398Q827 369 827 312V0H678V98H673Q646 45 586 16Q527 -12 444 -12Z"/>
+      <path transform="translate(849)" d="M72 0V840H229V0Z"/>
+      <path transform="translate(1108)" d="M72 0V600H229V0ZM151 662Q114 662 89 688Q63 713 63 750Q63 786 89 812Q114 838 150 838Q187 838 212 812Q238 787 238 750Q238 714 213 688Q187 662 151 662Z"/>
+      <path transform="translate(1367)" d="M109 0V444H31V600H191V503H233Q267 554 320 583Q373 611 452 611Q576 611 644 543Q712 475 712 361V0H554V331Q554 400 518 435Q481 471 410 471Q340 471 303 435Q266 400 266 331V0Z"/>
+      <path transform="translate(2100)" d="M252 0Q191 0 157 31Q122 63 122 127V477H18V600H124V780H278V600H420V477H280V123H434V0Z"/>
+    </g>
+  </g>
+</svg>
