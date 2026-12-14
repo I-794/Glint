@@ -1,32 +1,25 @@
-# SnapShotPro Backend
+# Glint backend
 
-SnapShotPro uses Vercel serverless functions in `api/`. There is no separate
-server process to host: when the site is deployed, the API routes deploy beside
-the Vite frontend.
+Glint runs the editor in the browser. Vercel deploys the [API functions](../api/) alongside the frontend for URL imports, hosted AI, sharing, accounts, and billing. For setup instructions, see the [deployment guide](DEPLOY.md).
 
-## What It Adds
-
-- Server-side AI keys: visitors can use hosted AI features without pasting their
-  own OpenAI key into the browser.
-- AI text tools: alt text, captions, SEO descriptions, and screenshot-to-HTML can
-  run through `/api/ai-vision`.
-- Smart enhancement: auto-enhance can call `/api/ai-enhance` for brightness,
-  contrast, and saturation suggestions.
-- Generative image tools: background generation, background replacement, canvas
-  extension, and magic eraser use the existing image endpoints.
-- Graceful fallback: if the backend is not configured, the editor still works
-  with the existing bring-your-own-key flow or local analysis.
+Local editing works without these functions. For supported AI tools, visitors can also use their own provider key.
 
 ## Routes
 
 | Route | Purpose |
 | --- | --- |
+| `GET /api/fetch-url` | Load remote media for use on the canvas. |
+| `GET /api/scrape-page` | Find a page title and images for Open Canvas. |
+| `POST /api/brand-extract` | Extract brand details from a page. |
+| `POST /api/ai-text` | Generate text or JSON from a prompt. |
+| `POST /api/ai-agent` | Run one turn of the design agent. |
 | `POST /api/ai-vision` | Vision prompt against the current image. Returns `{ text }`. |
 | `POST /api/ai-enhance` | Suggests CSS filter values. Returns `{ filters }`. |
 | `POST /api/image-generate` | Generates a PNG. Returns `{ b64 }`. |
 | `POST /api/image-edit` | Inpaints/outpaints a PNG. Returns `{ b64 }`. |
 | `GET /api/account?op=me` | Accounts. With a Clerk session token: `{ plan, used, limit, resets }` for this month's hosted AI credits. `{ enabled: false }` when metering is not set up. |
-| `GET /api/share-status` | v41 share links. Returns `{ enabled }`. |
+| `/api/account?op=…` | Billing operations include `checkout`, `confirm`, `portal`, and `webhook`. See [the account router](../api/account.js). |
+| `GET /api/share-status` | Share links. Returns `{ enabled }`. |
 | `POST /api/share-create` | Reserves a share id; returns the owner key and the planned file paths. |
 | `POST /api/share-upload` | The Blob client's upload handshake: a presigned PUT for one planned file. |
 | `POST /api/share-commit` | Checks the manifest and uploads, then publishes `manifest.json`. |
@@ -42,11 +35,12 @@ All share routes run in one function, `api/share.js`: `vercel.json` rewrites
 `api/_share-<op>.js`. The Hobby plan allows 12 functions per deployment, and
 every file in `api/` without a leading underscore counts as one.
 
-## Environment Variables
+## Environment variables
 
 | Name | Required | Purpose |
 | --- | --- | --- |
 | `OPENAI_API_KEY` | Yes for hosted AI | Server-side OpenAI key used by `/api/*` AI routes. |
+| `OPENAI_TEXT_MODEL` | No | Overrides the default model for text and agent calls. |
 | `OPENAI_VISION_MODEL` | No | Overrides the default vision model for `/api/ai-vision`. |
 | `OPENAI_ENHANCE_MODEL` | No | Overrides the model for `/api/ai-enhance`. |
 | `BLOB_STORE_ID` or `BLOB_READ_WRITE_TOKEN` | Yes for share links | Added by Vercel when a Blob store is connected to the project. Newer stores add `BLOB_STORE_ID` (the SDK signs in with the deployment's OIDC token); older ones add `BLOB_READ_WRITE_TOKEN`. Either works. |
@@ -68,7 +62,7 @@ every file in `api/` without a leading underscore counts as one.
 
 ## Accounts and hosted AI credits
 
-Sign-in is Clerk; plans and credit counts live in Neon Postgres. Add both from
+Clerk handles sign-in. Plans and credit counts live in Neon Postgres. Add both from
 the Vercel Marketplace and redeploy. From then on the six hosted AI routes
 (`ai-text`, `ai-vision`, `ai-enhance`, `ai-agent`, `image-generate`,
 `image-edit`) verify the caller's Clerk session token and spend credits through
@@ -81,8 +75,9 @@ is used. To give an account Pro by hand, insert a row into `subscriptions` with
 its Clerk user id (`user_...`). Remove the Clerk or database variables to turn
 metering off again.
 
-Share links (v41) are stored in Vercel Blob under `shares/<id>/`: the rendered
+## Share links
+
+Shared files are stored in Vercel Blob under `shares/<id>/`: the rendered
 images, a `poster.webp` for link previews, and a `manifest.json` that names its
 images by file name only. Shared files are cached for an hour, so a deleted
 link can take up to an hour to disappear from the CDN.
-
