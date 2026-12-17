@@ -96,11 +96,13 @@ function proBox(usage, offer, signedIn) {
       [
         `${usage.limit} hosted AI credits every month, starting now`,
         'They refill on the first of each month',
+        'View counts on your share links (Export > Share)',
+        'Embeds without the Made with Glint badge',
         'Cancel or change your card any time from this panel',
       ].forEach((line) => list.append(node('li', '', line)));
       box.append(node('h4', '', 'Welcome to Glint Pro'), node('p', 'account-note', 'Thank you for backing Glint. Here is what you have now:'), list);
     } else {
-      box.append(node('h4', '', 'You are on Glint Pro'), node('p', 'account-note', 'Thank you for backing Glint.'));
+      box.append(node('h4', '', 'You are on Glint Pro'), node('p', 'account-note', `Thank you for backing Glint. You have ${usage.limit} hosted AI credits a month, view counts on your share links, and embeds without the Glint badge.`));
     }
     if (billing && usage.canManage) {
       box.append(
@@ -116,7 +118,7 @@ function proBox(usage, offer, signedIn) {
     const price = offer.priceLabel ? ` for ${offer.priceLabel}` : '';
     box.append(
       node('h4', '', 'Glint Pro'),
-      node('p', 'account-note', `${credits}${price}. Cancel any time. The studio itself stays free.`),
+      node('p', 'account-note', `${credits}, view counts on your share links and embeds without the Glint badge${price}. Cancel any time. The studio itself stays free.`),
     );
     if (signedIn) {
       box.append(
@@ -130,7 +132,7 @@ function proBox(usage, offer, signedIn) {
   }
   box.append(
     node('h4', '', 'Glint Pro is coming'),
-    node('p', 'account-note', `${credits} and share links that last. The studio itself stays free.`),
+    node('p', 'account-note', `${credits}, view counts on your share links and embeds without the Glint badge. The studio itself stays free.`),
   );
   const link = node('a', 'btn btn-primary', 'Join the waitlist');
   link.href = '/pricing/#pro';
@@ -153,7 +155,7 @@ function render() {
     const box = node('div', 'account-box');
     box.append(
       node('h4', '', 'Sign in for free AI credits'),
-      node('p', 'account-note', `A free account gives you ${free || 'a set of'} hosted AI credits every month. The studio needs no account, and neither does your own API key.`),
+      node('p', 'account-note', `A free account gives you ${free || 'a set of'} hosted AI credits every month and keeps your share links on every browser you sign in on. The studio needs no account, and neither does your own API key.`),
       button('Sign in', 'btn-primary', () => { dlg.close(); openSignIn(); }),
     );
     parts.push(box, proBox(null, offer, false));
@@ -219,6 +221,8 @@ function handleCheckoutReturn() {
     window.history.replaceState(null, '', window.location.pathname + (rest ? `?${rest}` : ''));
   }
   const saved = pendingCheckout();
+  // The pricing page's "Get Glint Pro" button lands here.
+  if (result === 'upgrade') { openAccountPanel(); return; }
   if (result === 'cancel') { forgetCheckout(); return; }
   if (!saved) return;
   const cameBack = result === 'success';

@@ -2094,6 +2094,8 @@ button.account-pill:focus-visible { outline: 2px solid var(--accent-line); outli
 .share-kind-btn { grid-column: span 2; }
 .share-kind-btn[data-kind="roll"], .share-kind-btn[data-kind="pins"] { grid-column: span 3; }   /* v42 — second row */
 .share-row.expired { opacity: 0.55; }
+.share-note-btn { color: var(--accent-text); text-decoration: underline; text-underline-offset: 2px; }
+#share-badge-row[hidden] { display: none !important; }
 .share-kind-btn { height: 30px; border: 0; border-radius: 4px; background: transparent; color: var(--text-secondary); font: 500 12px var(--font-sans); cursor: pointer; transition: background var(--transition-fast), color var(--transition-fast); }
 .share-kind-btn:hover:not(:disabled) { color: var(--text-primary); }
 .share-kind-btn.active { background: var(--accent-primary); color: var(--on-accent); font-weight: 600; }
@@ -2126,7 +2128,7 @@ button.account-pill:focus-visible { outline: 2px solid var(--accent-line); outli
 .share-row-actions { grid-column: 2; display: flex; gap: 12px; }
 .share-row-btn { padding: 0; border: 0; background: none; color: var(--text-secondary); font: 500 11.5px var(--font-sans); cursor: pointer; }
 .share-row-btn:hover { color: var(--text-primary); text-decoration: underline; text-underline-offset: 2px; }
-.share-row-btn:last-child:hover { color: var(--error); }
+.share-row-actions .share-row-btn:last-child:hover { color: var(--error); }
 .share-row-btn:focus-visible { outline: 2px solid var(--accent-line); outline-offset: 2px; border-radius: 2px; }
 .share-row-btn:disabled { opacity: 0.5; cursor: default; }
 

@@ -253,7 +253,11 @@ function normalizeGallery(g) {
 // v42 — with `now`, `expiresIn` (a name from EXPIRY) stamps expiresAt and any
 // expiresAt in the raw manifest is ignored, so only the server sets it.
 // Without `now` (reading a stored manifest) a valid expiresAt is kept.
-export function normalizeManifest(raw, { id, now, expiresIn } = {}) {
+// Glint Pro — `badge: false` hides the "Made with Glint" badge on embeds. Like
+// expiresAt it is only the server's to set: at commit it comes from the
+// `hideBadge` option (true for a Pro maker who asked), never from the raw
+// manifest; a stored manifest keeps it.
+export function normalizeManifest(raw, { id, now, expiresIn, hideBadge } = {}) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) fail('root');
   if (!KINDS.includes(raw.kind)) fail('kind');
   const shareId = id != null ? id : raw.id;
@@ -278,6 +282,7 @@ export function normalizeManifest(raw, { id, now, expiresIn } = {}) {
     poster: raw.poster == null ? null : asset(raw.poster, 'poster'),
   };
   if (expiresAt) out.expiresAt = expiresAt;
+  if (now != null ? hideBadge === true : raw.badge === false) out.badge = false;
 
   if (raw.kind === 'image') {
     const im = raw.image;

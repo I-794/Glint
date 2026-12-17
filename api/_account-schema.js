@@ -23,6 +23,20 @@ export const SCHEMA = [
     updated_at timestamptz not null default now(),
     primary key (user_id, month)
   )`,
+  // Glint Pro: share links kept against an account, so "Your links" follows
+  // the person across browsers, and a view count for each. The share itself
+  // still lives in Blob; this row is only who made it and how often it opened.
+  `create table if not exists share_links (
+    id text primary key,
+    user_id text not null,
+    kind text not null,
+    title text not null default '',
+    created_at timestamptz not null default now(),
+    expires_at timestamptz,
+    views integer not null default 0 check (views >= 0),
+    last_viewed_at timestamptz
+  )`,
+  'create index if not exists share_links_user on share_links (user_id, created_at desc)',
   // One atomic step: work out the plan, then spend (cost > 0), refund
   // (cost < 0) or just read (cost = 0) this month's credits. A spend that
   // would pass the limit changes nothing and comes back with allowed = false.

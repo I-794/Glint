@@ -31,6 +31,7 @@ import shareRouter from '../api/share.js';
 import shareUploadRoute from '../api/_share-upload.js';
 import accountRouter from '../api/account.js';
 import { CREDIT_COSTS, resetsAt, memoryAccounts } from '../api/_account.js';
+import { memoryLinks } from '../api/_share-links.js';
 import { generateKeyPairSync, createSign } from 'node:crypto';
 import aiTextRoute from '../api/ai-text.js';
 import imageGenerateRoute from '../api/image-generate.js';
@@ -1596,6 +1597,130 @@ async function testBillingRoutes() {
   }
 }
 
+// Glint Pro: links kept against an account, view counts, the embed badge.
+async function testAccountShareLinks() {
+  const saved = { ...process.env };
+  const KEYS = ['CLERK_SECRET_KEY', 'CLERK_JWT_KEY', 'DATABASE_URL', 'POSTGRES_URL', 'ACCOUNT_STORE', 'SHARE_STORE', 'SHARE_SIGNING_SECRET', 'CRON_SECRET', 'BLOB_STORE_ID', 'BLOB_READ_WRITE_TOKEN'];
+  for (const k of KEYS) delete process.env[k];
+  const { usage, pro, subs } = memoryAccounts();
+  usage.clear(); pro.clear(); subs.clear(); memoryLinks().clear(); memoryStoreEntries().clear();
+  const FREE = 'user_free1', PRO = 'user_pro2';
+  const { publicKey, privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
+  const part = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
+  const now = Math.floor(Date.now() / 1000);
+  const sign = (sub) => {
+    const head = part({ alg: 'RS256', typ: 'JWT', kid: 'ins_test', cat: 'cl_B7d4PD111AAA' });
+    const body = part({ sid: 'sess_1', iss: 'https://clerk.glint.test', iat: now, nbf: now - 5, exp: now + 300, sub });
+    return `${head}.${body}.${createSign('RSA-SHA256').update(`${head}.${body}`).sign(privateKey).toString('base64url')}`;
+  };
+  const auth = (token) => (token ? { headers: { authorization: `Bearer ${token}` } } : {});
+  const op = (name, method, body, token) => callRoute(shareRouter, shareReq(method, body, { query: { op: name }, ...auth(token) }));
+  // Publish one image link; `extra` rides on the commit body.
+  const publish = async (token, extra = {}, title = 'Shot') => {
+    const created = (await op('create', 'POST', { kind: 'image', files: [{ type: 'image/webp', size: 9 }], poster: { type: 'image/webp', size: 14 } })).body;
+    await uploadPlanned(created.uploads);
+    const manifest = { kind: 'image', title, poster: 'poster.webp', badge: false, image: { src: '0.webp', w: 100, h: 80, alt: '' } };
+    const res = await op('commit', 'POST', { id: created.id, key: created.key, manifest, ...extra }, token);
+    assert.equal(res.statusCode, 201);
+    return { id: created.id, key: created.key, body: res.body };
+  };
+  const stored = (id) => JSON.parse(memoryStoreEntries().get(`shares/${id}/manifest.json`).body.toString('utf8'));
+  const errors = console.error;
+  try {
+    process.env.SHARE_STORE = 'memory';
+    process.env.SHARE_SIGNING_SECRET = 'test-secret';
+    process.env.CRON_SECRET = 'cron';
+
+    // Accounts off: links publish as before, nothing is recorded or counted.
+    const plain = await publish(null, { hideBadge: true });
+    assert.equal(plain.body.account, false);
+    assert.equal(plain.body.badge, true);
+    assert.equal(stored(plain.id).badge, undefined);   // a manifest cannot switch the badge off by itself
+    assert.equal((await op('mine', 'GET', null, 'x.y.z')).statusCode, 501);
+    assert.equal((await op('view', 'POST', { id: plain.id })).statusCode, 204);
+    assert.equal(memoryLinks().size, 0);
+
+    process.env.CLERK_JWT_KEY = publicKey.export({ type: 'spki', format: 'pem' });
+    process.env.ACCOUNT_STORE = 'memory';
+    pro.add(PRO);
+    const free = sign(FREE), paid = sign(PRO);
+
+    // Signed out, or a token nobody signed: still a plain link.
+    console.error = () => {};
+    const anon = await publish(null);
+    assert.equal(anon.body.account, false);
+    assert.equal((await publish('a.b.c')).body.account, false);
+    assert.equal((await op('mine', 'GET', null, null)).statusCode, 401);
+    assert.equal((await op('claim', 'POST', { links: [] }, null)).statusCode, 401);
+    console.error = errors;
+
+    // A free account keeps its links but cannot hide the badge or read counts.
+    const mineFree1 = await publish(free, { hideBadge: true }, 'First');
+    assert.equal(mineFree1.body.account, true);
+    assert.equal(mineFree1.body.badge, true);
+    assert.equal(stored(mineFree1.id).badge, undefined);
+    assert.equal(memoryLinks().get(mineFree1.id).user_id, FREE);
+    assert.equal((await op('view', 'POST', { id: mineFree1.id })).statusCode, 204);
+    assert.equal((await op('view', 'POST', JSON.stringify({ id: mineFree1.id }))).statusCode, 204);
+    assert.equal(memoryLinks().get(mineFree1.id).views, 2);
+    let list = (await op('mine', 'GET', null, free)).body;
+    assert.equal(list.plan, 'free');
+    assert.equal(list.counts, false);
+    assert.equal(list.links.length, 1);
+    assert.deepEqual({ ...list.links[0], createdAt: null }, { id: mineFree1.id, kind: 'image', title: 'First', url: `https://glint.test/s/${mineFree1.id}`, key: mineFree1.key, createdAt: null, expiresAt: null, views: null });
+    assert.equal((await op('mine', 'POST', {}, free)).statusCode, 405);
+
+    // Claiming: the owner key proves a link; the first account to claim keeps it.
+    const claimed = await op('claim', 'POST', { links: [{ id: anon.id, key: anon.key }, { id: plain.id, key: 'wrong-key-wrong-key-wrong' }, { id: mineFree1.id, key: mineFree1.key }, { id: 'AAAAAAAAAAAA', key: 'k' }, null] }, free);
+    assert.deepEqual(claimed.body, { claimed: 1, gone: [] });
+    assert.equal(memoryLinks().get(anon.id).user_id, FREE);
+    assert.equal(memoryLinks().has(plain.id), false);
+    assert.deepEqual((await op('claim', 'POST', { links: [{ id: anon.id, key: anon.key }] }, paid)).body, { claimed: 0, gone: [] });
+    assert.equal(memoryLinks().get(anon.id).user_id, FREE);
+    // A link whose files are gone cannot be claimed.
+    const ghost = await publish(null);
+    for (const k of [...memoryStoreEntries().keys()]) if (k.startsWith(`shares/${ghost.id}/`)) memoryStoreEntries().delete(k);
+    assert.deepEqual((await op('claim', 'POST', { links: [{ id: ghost.id, key: ghost.key }] }, free)).body, { claimed: 0, gone: [ghost.id] });
+
+    // Pro: the badge can go, and counts are readable. Each account sees its own.
+    const proLink = await publish(paid, { hideBadge: true, expiresIn: '1d' }, 'Pro one');
+    assert.equal(proLink.body.badge, false);
+    assert.equal(stored(proLink.id).badge, false);
+    assert.equal(normalizeManifest(stored(proLink.id), { id: proLink.id }).badge, false);
+    assert.equal((await publish(paid)).body.badge, true);
+    await op('view', 'POST', { id: proLink.id });
+    await op('view', 'POST', { id: 'not-an-id' });
+    list = (await op('mine', 'GET', null, paid)).body;
+    assert.equal(list.plan, 'pro');
+    assert.equal(list.counts, true);
+    assert.equal(list.links.length, 2);
+    const row = list.links.find((l) => l.id === proLink.id);
+    assert.equal(row.views, 1);
+    assert.ok(Date.parse(row.expiresAt) > Date.now());
+    assert.equal(list.links.some((l) => l.id === mineFree1.id), false);
+
+    // Deleting the link (owner key, as always) also takes it off the account.
+    assert.equal((await op('delete', 'POST', { id: mineFree1.id, key: mineFree1.key })).statusCode, 204);
+    assert.equal(memoryLinks().has(mineFree1.id), false);
+    // The sweep drops records of links whose time has passed.
+    memoryLinks().get(proLink.id).expires_at = new Date(Date.now() - 1000).toISOString();
+    const logs = console.log; console.log = () => {};
+    const swept = await callRoute(shareRouter, shareReq('GET', null, { query: { op: 'sweep' }, headers: { authorization: 'Bearer cron' } }));
+    console.log = logs;
+    assert.equal(swept.statusCode, 200);
+    assert.equal(memoryLinks().has(proLink.id), false);
+    assert.equal(memoryLinks().has(anon.id), true);
+
+    // vercel.json sends the new routes to the one share function.
+    const rewrites = JSON.parse(fs.readFileSync(new URL('../vercel.json', import.meta.url), 'utf8')).rewrites.map((r) => r.source).join(' ');
+    for (const name of ['mine', 'claim', 'view']) assert.ok(new RegExp(`[(|]${name}[|)]`).test(rewrites), name);
+  } finally {
+    console.error = errors;
+    usage.clear(); pro.clear(); subs.clear(); memoryLinks().clear(); memoryStoreEntries().clear();
+    for (const k of KEYS) { if (k in saved) process.env[k] = saved[k]; else delete process.env[k]; }
+  }
+}
+
 const tests = [
   testFetchUrlRejectsPrivateHostsBeforeFetch,
   testFetchUrlUsesManualRedirects,
@@ -1631,7 +1756,8 @@ const tests = [
   testShareRoutesRoundTrip,
   testWaitlistRoutes,
   testHostedAiIsMetered,
-  testBillingRoutes
+  testBillingRoutes,
+  testAccountShareLinks
 ];
 
 for (const test of tests) {

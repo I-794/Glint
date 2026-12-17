@@ -260,6 +260,27 @@ function bindOwner(id) {
   };
 }
 
+// Glint Pro — tell the server this link was opened, once per visit, so its
+// maker can see a view count. Only the link's id is sent. The maker's own
+// opens (a manage link, or the browser that keeps the link in "Your links")
+// are not counted.
+function countView(id) {
+  if (ownerKey) return;
+  try {
+    const flag = `glint_viewed_${id}`;
+    if (sessionStorage.getItem(flag)) return;
+    const mine = JSON.parse(localStorage.getItem('glint_shares') || '[]');
+    if (Array.isArray(mine) && mine.some((r) => r && r.id === id)) return;
+    sessionStorage.setItem(flag, '1');
+  } catch (_) { /* storage blocked: count the view anyway */ }
+  fetch('/api/share-view', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id }),
+    keepalive: true,
+  }).catch(() => { /* a missed count is fine */ });
+}
+
 function inlineData() {
   const raw = ($('share-data').textContent || '').trim();
   if (!raw || raw.startsWith('<!--')) return null;
@@ -273,7 +294,10 @@ function accept(data, id) {
     const base = checkedBase(data.base, id);
     if (!base) throw new Error('bad base');
     render(manifest, base, typeof data.report === 'string' && data.report.includes('@') ? data.report : null);
+    // Glint Pro — a Pro maker can publish without the embed badge.
+    if (manifest.badge === false) { const badge = $('sv-badge'); if (badge) badge.remove(); }
     bindOwner(id);
+    countView(id);
   } catch (e) {
     console.error('[share] bad manifest', e);
     showGone();

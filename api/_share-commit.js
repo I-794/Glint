@@ -3,6 +3,7 @@
 import { ApiError, parseBody } from './_shared.js';
 import { requireEnabled, store, checkKey, readId, pendingPath, expiryPath, sendError, siteOrigin } from './_share.js';
 import { normalizeManifest, manifestAssets, sharePrefix, LIMITS, MANIFEST_NAME } from '../src/share/share-core.js';
+import { shareAccount, recordLink } from './_share-links.js';
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
@@ -13,10 +14,15 @@ export default async function handler(req, res) {
     const id = readId(body.id);
     if (!(await checkKey(cfg.secret, id, body.key))) throw new ApiError(403, 'Not your share');
 
+    // Glint Pro — a signed-in maker's link is kept against their account, and
+    // a Pro maker may publish without the embed badge. Null for everyone else.
+    const account = await shareAccount(req);
+    const hideBadge = Boolean(account && account.plan === 'pro' && body.hideBadge === true);
+
     let manifest;
     // v42 — `expiresIn` ('never' | '1d' | '7d' | '30d') sets the link's expiry;
     // the time itself is stamped here, never taken from the client.
-    try { manifest = normalizeManifest(body.manifest, { id, now: Date.now(), expiresIn: body.expiresIn == null ? undefined : body.expiresIn }); } catch (e) { throw new ApiError(400, e.message); }
+    try { manifest = normalizeManifest(body.manifest, { id, now: Date.now(), expiresIn: body.expiresIn == null ? undefined : body.expiresIn, hideBadge }); } catch (e) { throw new ApiError(400, e.message); }
 
     const st = store(cfg);
     const prefix = sharePrefix(id);
@@ -48,7 +54,8 @@ export default async function handler(req, res) {
         console.error('[share-commit] expiry marker', e);
       }
     }
-    res.status(201).json({ id, url: `${siteOrigin(req)}/s/${id}`, expiresAt: manifest.expiresAt || null });
+    const saved = await recordLink(account, manifest);
+    res.status(201).json({ id, url: `${siteOrigin(req)}/s/${id}`, expiresAt: manifest.expiresAt || null, account: saved, badge: manifest.badge !== false });
   } catch (e) {
     sendError(res, e);
   }

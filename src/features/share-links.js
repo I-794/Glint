@@ -4,6 +4,12 @@
 // straight to Vercel Blob through a presigned URL from /api/share-upload,
 // publishes the manifest with /api/share-commit, and keeps a "Your links" list
 // (with each link's owner key) in glint_shares.
+//
+// Glint Pro — when the person is signed in, each link is also kept against
+// their account (the commit carries their token), so "Your links" follows them
+// to any browser: syncAccountLinks() claims the links this browser already
+// had, then merges the account's list into glint_shares. Glint Pro adds view
+// counts and embeds without the "Made with Glint" badge.
 
 import { state } from '../state/state.js';
 import { renderInto } from '../render/render.js';
@@ -22,6 +28,8 @@ import { renderSnapshotFull } from '../render/history-thumbs.js';
 import { ensureCompareImage } from '../render/compare.js';
 import { escapeHTML } from '../utils/dom.js';
 import { track } from './analytics.js';
+import { getToken, getUser, onAuthChange, isConfigured, openSignIn } from './auth.js';
+import { openAccountPanel } from './account-panel.js';
 
 const STORE_KEY = 'glint_shares';
 const MAX_RECORDS = 50;
@@ -31,6 +39,8 @@ const STALL_MS = 20000;
 const KIND_NAME = { image: 'Design', tour: 'Tour', compare: 'Before / after', roll: 'Roll', pins: 'Pins' };
 const KIND_ORDER = ['image', 'tour', 'compare', 'roll', 'pins'];
 const EXPIRY_KEY = 'glint_share_expiry';
+const BADGE_KEY = 'glint_share_badge_off';
+const SYNC_EVERY_MS = 60 * 1000;
 
 // ── status ───────────────────────────────────────────────────────────────────
 
@@ -231,10 +241,10 @@ async function collect(kind, onStage, signal) {
   throw new Error('Unknown kind');
 }
 
-async function postJson(path, body, signal) {
+async function postJson(path, body, signal, token) {
   const r = await fetch(path, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
     body: JSON.stringify(body),
     signal,
   });
@@ -250,7 +260,121 @@ async function postJson(path, body, signal) {
 
 // ── create / delete ──────────────────────────────────────────────────────────
 
-export async function createShareLink(kind, { title = '', expiresIn = 'never', onProgress, onStage, signal } = {}) {
+// ── account (Glint Pro) ──────────────────────────────────────────────────────
+
+let accountInfo = null;    // { plan, counts } once the account's links are known
+let signedInId = null;
+let syncing = null;
+let lastSync = 0;
+
+const sessionToken = () => (isConfigured() && getUser() ? getToken().catch(() => null) : Promise.resolve(null));
+
+// Claim this browser's links for the signed-in account, then make
+// glint_shares match what the account has. Quiet: a failure leaves the local
+// list as it was.
+export function syncAccountLinks() {
+  if (!syncing) syncing = runAccountSync().catch((e) => { console.error('[share] account sync failed', e); }).finally(() => { syncing = null; });
+  return syncing;
+}
+
+async function runAccountSync() {
+  const user = getUser();
+  if (!user || !(await shareStatus())) return;
+  const token = await sessionToken();
+  if (!token) return;
+  lastSync = Date.now();
+
+  const unclaimed = readShares().filter((r) => !r.owner && !r.gone && typeof r.key === 'string' && expiryText(r) !== 'Expired');
+  let gone = [];
+  if (unclaimed.length) {
+    try {
+      const out = await postJson('/api/share-claim', { links: unclaimed.map((r) => ({ id: r.id, key: r.key })) }, undefined, token);
+      gone = Array.isArray(out && out.gone) ? out.gone : [];
+    } catch (e) {
+      if (e.status === 501 || e.status === 404) return;   // accounts are not on here
+      throw e;
+    }
+  }
+
+  const r = await fetch('/api/share-mine', { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store' });
+  if (!r.ok) return;
+  const data = await r.json();
+  const links = Array.isArray(data.links) ? data.links.filter((l) => l && typeof l.id === 'string' && typeof l.url === 'string' && typeof l.key === 'string') : [];
+  if (getUser()?.id !== user.id) return;   // signed out while this ran
+  accountInfo = { plan: data.plan === 'pro' ? 'pro' : 'free', counts: data.counts === true };
+
+  const server = new Map(links.map((l) => [l.id, l]));
+  // The account shows its newest links only; with a full page of them, a
+  // missing one may just be older, so nothing is dropped then.
+  const complete = links.length < MAX_RECORDS;
+  const merged = [];
+  for (const rec of readShares()) {
+    const l = server.get(rec.id);
+    if (l) {
+      merged.push({ ...rec, owner: user.id, views: typeof l.views === 'number' ? l.views : null });
+      server.delete(rec.id);
+    } else if (rec.owner === user.id && complete) {
+      // Deleted from another browser.
+    } else {
+      merged.push(gone.includes(rec.id) ? { ...rec, gone: true } : rec);
+    }
+  }
+  for (const l of server.values()) {
+    merged.push({
+      id: l.id, kind: KIND_NAME[l.kind] ? l.kind : 'image', title: String(l.title || ''), url: l.url, key: l.key,
+      createdAt: l.createdAt || null, expiresAt: l.expiresAt || null, note: '', imageUrl: null, posterUrl: null,
+      thumb: null, owner: user.id, remote: true, views: typeof l.views === 'number' ? l.views : null,
+    });
+  }
+  merged.sort((a, b) => (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0));
+  writeShares(merged);
+  renderList();
+  renderAccountNote();
+}
+
+function onAuth(user) {
+  const id = user ? user.id : null;
+  if (id === signedInId) return;
+  const was = signedInId;
+  signedInId = id;
+  if (id) { syncAccountLinks(); return; }
+  accountInfo = null;
+  // Signed out: links that only came from the account leave this browser;
+  // the ones made here stay, as they always have.
+  if (was) writeShares(readShares().filter((r) => !r.remote));
+  renderList();
+  renderAccountNote();
+}
+
+// The line under "Your links", and the Pro-only badge option.
+function renderAccountNote() {
+  const badge = $('share-badge-row');
+  if (badge) badge.hidden = !(accountInfo && accountInfo.plan === 'pro');
+  const note = $('share-account-note');
+  if (!note) return;
+  note.textContent = '';
+  if (!isConfigured()) { note.hidden = true; return; }
+  note.hidden = false;
+  const action = (label, run) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'share-row-btn share-note-btn';
+    b.textContent = label;
+    b.addEventListener('click', run);
+    return b;
+  };
+  if (!getUser()) {
+    note.append('Sign in to keep your links on every browser you use. ', action('Sign in', () => openSignIn()));
+  } else if (!accountInfo) {
+    note.append('Your links are saved to your account.');
+  } else if (accountInfo.plan === 'pro') {
+    note.append('Your links follow your account. A view counts once per visit, and your own visits from this browser are left out.');
+  } else {
+    note.append('Your links follow your account. View counts and embeds without the Glint badge come with Glint Pro. ', action('See Glint Pro', () => openAccountPanel()));
+  }
+}
+
+export async function createShareLink(kind, { title = '', expiresIn = 'never', hideBadge = false, onProgress, onStage, signal } = {}) {
   if (!(await shareStatus())) throw new Error('Links are not set up on this site.');
   onStage && onStage('Rendering…');
   const job = await collect(kind, onStage, signal);
@@ -326,7 +450,9 @@ export async function createShareLink(kind, { title = '', expiresIn = 'never', o
   const committed = await postJson('/api/share-commit', {
     id: created.id, key: created.key, manifest,
     expiresIn: Object.prototype.hasOwnProperty.call(EXPIRY, expiresIn) ? expiresIn : 'never',
-  }, signal);
+    ...(hideBadge ? { hideBadge: true } : {}),
+  }, signal, await sessionToken());
+  const maker = committed.account === true ? getUser() : null;
 
   const rec = {
     id: created.id,
@@ -342,6 +468,9 @@ export async function createShareLink(kind, { title = '', expiresIn = 'never', o
     w: job.poster.width,
     h: job.poster.height,
     thumb: thumbOf(job.poster),
+    // Glint Pro — kept against the account; Pro sees a view count.
+    ...(maker ? { owner: maker.id, views: accountInfo && accountInfo.counts ? 0 : null } : {}),
+    ...(committed.badge === false ? { badge: false } : {}),
   };
   writeShares([rec, ...readShares().filter((r) => r.id !== rec.id)]);
   track('share_link', { kind });
@@ -500,7 +629,8 @@ function renderList() {
     const meta = document.createElement('div');
     meta.className = 'share-row-meta';
     const exp = expiryText(rec);
-    meta.textContent = `${KIND_NAME[rec.kind] || ''}, ${relTime(rec.createdAt)}${exp ? `. ${exp}` : ''}`;
+    const views = typeof rec.views === 'number' && rec.owner && rec.owner === signedInId ? `. ${rec.views} view${rec.views === 1 ? '' : 's'}` : '';
+    meta.textContent = `${KIND_NAME[rec.kind] || ''}, ${relTime(rec.createdAt)}${views}${exp ? `. ${exp}` : ''}`;
     if (exp === 'Expired') row.classList.add('expired');
     text.append(t, meta);
     const actions = document.createElement('div');
@@ -565,6 +695,8 @@ export async function startShare(kind = currentKind) {
   const title = (titleInput && titleInput.value.trim()) || '';
   const expiryInput = $('share-expiry');
   const expiresIn = (expiryInput && expiryInput.value) || 'never';
+  const badgeInput = $('share-hide-badge');
+  const hideBadge = Boolean(badgeInput && badgeInput.checked && accountInfo && accountInfo.plan === 'pro');
   const controller = new AbortController();
   running = controller;
   setBusy(true, 'Rendering…');
@@ -572,6 +704,7 @@ export async function startShare(kind = currentKind) {
     const rec = await createShareLink(kind, {
       title,
       expiresIn,
+      hideBadge,
       signal: controller.signal,
       onStage: setStatus,
       onProgress: setProgress,
@@ -660,6 +793,13 @@ export function bindShareLinks() {
     expiry.addEventListener('change', () => { try { localStorage.setItem(EXPIRY_KEY, expiry.value); } catch (_) { /* private mode */ } });
   }
 
+  // Glint Pro — the badge choice is remembered too.
+  const badge = $('share-hide-badge');
+  if (badge) {
+    try { badge.checked = localStorage.getItem(BADGE_KEY) === '1'; } catch (_) { /* private mode */ }
+    badge.addEventListener('change', () => { try { localStorage.setItem(BADGE_KEY, badge.checked ? '1' : '0'); } catch (_) { /* private mode */ } });
+  }
+
   const titleInput = $('share-title');
   if (titleInput) {
     // Default to the project name until the person types their own title.
@@ -681,4 +821,13 @@ export function bindShareLinks() {
   window.__shareRefresh = refreshKinds;
   // Another tab may have made or deleted a link.
   window.addEventListener('storage', (e) => { if (e.key === STORE_KEY) renderList(); });
+
+  // Glint Pro — links follow the account. View counts refresh when the
+  // person comes back to the panel, at most once a minute.
+  renderAccountNote();
+  onAuthChange(onAuth);
+  onAuth(getUser());
+  section.addEventListener('pointerenter', () => {
+    if (signedInId && Date.now() - lastSync > SYNC_EVERY_MS) syncAccountLinks();
+  });
 }

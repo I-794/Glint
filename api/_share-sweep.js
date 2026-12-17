@@ -5,6 +5,7 @@
 import { ApiError } from './_shared.js';
 import { requireEnabled, store, sendError, PENDING_PREFIX, EXPIRY_PREFIX } from './_share.js';
 import { sharePrefix, isShareId, MANIFEST_NAME } from '../src/share/share-core.js';
+import { forgetExpiredLinks } from './_share-links.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const MAX_PER_RUN = 200;
@@ -44,6 +45,7 @@ export default async function handler(req, res) {
       await st.del([...files.map((f) => f.pathname), d.marker]);
       if (files.length) expired++;
     }
+    await forgetExpiredLinks();
     console.log(`[share-sweep] removed ${removed} unpublished share(s), ${expired} expired link(s)`);
     res.status(200).json({ removed, expired });
   } catch (e) {

@@ -3,6 +3,7 @@
 import { ApiError, parseBody } from './_shared.js';
 import { requireEnabled, store, checkKey, readId, pendingPath, expiryPath, readManifest, sendError } from './_share.js';
 import { sharePrefix } from '../src/share/share-core.js';
+import { forgetLink } from './_share-links.js';
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
@@ -14,6 +15,9 @@ export default async function handler(req, res) {
     if (!(await checkKey(cfg.secret, id, body.key))) throw new ApiError(403, 'Not your share');
     const st = store(cfg);
     const files = await st.list(sharePrefix(id));
+    // The account's record goes either way, so a link deleted elsewhere does
+    // not linger in "Your links".
+    await forgetLink(id);
     if (!files.length) throw new ApiError(404, 'This link is already gone.');
     // v42 — a link with an expiry also has a marker for the sweep.
     const extra = [pendingPath(id)];

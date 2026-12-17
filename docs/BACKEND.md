@@ -32,6 +32,9 @@ the Vite frontend.
 | `POST /api/share-commit` | Checks the manifest and uploads, then publishes `manifest.json`. |
 | `GET /api/share-manifest?id=` | The published manifest plus the folder URL its images live in. |
 | `POST /api/share-delete` | Deletes a share. Needs the owner key. |
+| `GET /api/share-mine` | Glint Pro work. The signed-in person's links (needs a Clerk session token); view counts only on Pro. |
+| `POST /api/share-claim` | Adds links a browser already made to the signed-in account. Each needs its owner key. |
+| `POST /api/share-view` | The viewer page reports one open of a link. Always 204. |
 | `GET /s/<id>` | Serves the share viewer with link-preview tags (rewritten to `/api/share?op=page`). |
 | `GET /api/share-sweep` | Daily cron. Removes uploads that were never published. |
 | `POST /api/waitlist` | Glint Pro waitlist. Stores `{ email, at, source }` encrypted under `waitlist/` in the share Blob store. Always answers `{ ok: true }` for a valid email. |

@@ -57,6 +57,29 @@
     });
   });
 
+  // 0b) Glint Pro card (pricing page). When this deployment sells Pro, the
+  // card shows the price and a button into the studio instead of the waitlist.
+  const proBuy = document.querySelector('[data-pro-buy]');
+  if (proBuy) {
+    fetch('/api/account?op=me', { cache: 'no-store' })
+      .then((r) => ((r.headers.get('content-type') || '').includes('json') && r.ok ? r.json() : null))
+      .then((data) => {
+        if (!data || !data.enabled) return;
+        const credits = document.querySelector('[data-pro-credits]');
+        if (credits && Number(data.proCredits) > 0) credits.textContent = Math.floor(data.proCredits) + ' hosted AI credits a month';
+        if (!data.billing) return;
+        const tag = document.querySelector('[data-pro-tag]');
+        if (tag) {
+          if (typeof data.priceLabel === 'string' && data.priceLabel) tag.textContent = data.priceLabel.slice(0, 40);
+          else tag.hidden = true;
+        }
+        proBuy.hidden = false;
+        document.querySelectorAll('form[data-waitlist], [data-pro-off]').forEach((n) => { n.hidden = true; });
+        document.querySelectorAll('[data-pro-on]').forEach((n) => { n.hidden = false; });
+      })
+      .catch(() => { /* the waitlist stays */ });
+  }
+
   // 1) Nav border once the page scrolls past a 1px sentinel.
   const nav = document.getElementById('nav');
   if (nav) {

@@ -1384,6 +1384,7 @@
                     <option value="7d">7 days</option>
                     <option value="30d">30 days</option>
                 </select>
+                <label id="share-badge-row" style="display:flex;align-items:center;gap:6px;font-size:12px;margin-top:10px;" hidden><input type="checkbox" id="share-hide-badge"> Hide the Made with Glint badge on embeds</label>
                 <button type="button" class="btn btn-primary" style="width:100%;margin-top:10px;" id="share-create-btn">Create link</button>
                 <div class="share-progress" id="share-progress" role="progressbar" aria-label="Upload progress" aria-valuemin="0" aria-valuemax="100" hidden>
                     <div class="share-progress-track"><span id="share-progress-fill"></span></div>
@@ -1414,6 +1415,7 @@
                 <div class="divider"></div>
                 <span class="control-label">Your links</span>
                 <div class="share-list" id="share-list"></div>
+                <p class="info-text" id="share-account-note" style="margin-top:8px;" hidden></p>
             </div>
         </div>
 
