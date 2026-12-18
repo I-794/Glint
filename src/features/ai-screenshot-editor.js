@@ -11,6 +11,7 @@ import { canvasToBlob, nearestGptImageSize } from './ai-shared.js';
 import { edit, applyResultAsImage } from './ai-image-edit.js';
 import { runVisionJsonOnDataUrl } from './ai-cloud.js';
 import { recognizeWords } from './ocr.js';
+import { findLeaks } from '../render/leak-core.js';
 
 // Draw the current screenshot onto a full-resolution canvas.
 export function sourceCanvas() {
@@ -141,14 +142,11 @@ export async function redact({ autoPII = true, manualBoxes = [] } = {}) {
   let boxes = [...manualBoxes];
 
   if (autoPII) {
-    // OCR: email-like tokens.
+    // OCR: v42.1 uses the Leak check detectors (keys, cards, emails, phones,
+    // IPs). The old test, any word with "@" or four digits, also hid years and prices.
     try {
       const words = await recognizeWords(state.image);
-      for (const w of words) {
-        if (/@|\d{4,}/.test(w.text) && w.bbox) {
-          boxes.push({ x: w.bbox.x0, y: w.bbox.y0, w: w.bbox.x1 - w.bbox.x0, h: w.bbox.y1 - w.bbox.y0 });
-        }
-      }
+      for (const leak of findLeaks(words)) boxes.push(leak.box);
     } catch (_) {}
     // Vision: names / card numbers / addresses (best-effort; tolerated on fail).
     let v = null;

@@ -22,6 +22,7 @@ import { renderSnapshotFull } from '../render/history-thumbs.js';
 import { ensureCompareImage } from '../render/compare.js';
 import { escapeHTML } from '../utils/dom.js';
 import { track } from './analytics.js';
+import { checkBeforeShare } from './leak-check.js';   // v42.1
 
 const STORE_KEY = 'glint_shares';
 const MAX_RECORDS = 50;
@@ -569,6 +570,11 @@ export async function startShare(kind = currentKind) {
   running = controller;
   setBusy(true, 'Rendering…');
   try {
+    // v42.1 — a link is public, so look for keys, emails and the like first.
+    if (await checkBeforeShare(kind, { signal: controller.signal, onStatus: setStatus }) === 'stop') {
+      setBusy(false, 'Stopped so you can review what the check found. Create the link again when you are ready.');
+      return null;
+    }
     const rec = await createShareLink(kind, {
       title,
       expiresIn,

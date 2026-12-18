@@ -1,7 +1,7 @@
 {
   "name": "glint",
   "private": true,
-  "version": "42.0.0",
+  "version": "42.1.0",
   "type": "module",
   "license": "MIT",
   "homepage": "https://snapshotpro.xyz",
@@ -15,6 +15,7 @@
     "preview": "vite preview",
     "build:og": "node scripts/build-og.mjs",
     "build:shots": "node scripts/build-site-shots.mjs",
+    "build:samples": "node scripts/build-samples.mjs",
     "test": "node scripts/regression-tests.mjs",
     "lint": "eslint .",
     "knip": "knip",

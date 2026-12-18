@@ -96,6 +96,8 @@ import { bindFloatingToolbar } from './features/floating-toolbar.js';
 import { bindShareTarget } from './features/share-target.js';
 import { bindExtReceiver } from './features/ext-receiver.js';
 import { bindLookLink } from './features/look-link.js';
+import { bindSamples } from './features/samples.js';   // v42.1
+import { bindLeakCheck } from './features/leak-check.js';   // v42.1
 import { bindWelcome } from './features/welcome.js';
 import { bindWhatsNew } from './features/whats-new.js';
 import { bindInstallApp } from './features/install-app.js';
@@ -127,6 +129,7 @@ function init() {
 
   bindHeader();
   bindUploadEvents();
+  bindSamples();       // v42.1 — "Try a sample" under the empty upload zone
   bindShareTarget();   // v23 — PWA share-target: load an image shared into the app
   bindExtReceiver();   // v26 — receive a capture from the browser extension (?ext)
   bindUrlLoad();
@@ -191,6 +194,7 @@ function init() {
   bindResetButton();
   bindShare();
   bindShareLinks();
+  bindLeakCheck();      // v42.1 — Leak check (Privacy Tools, and before a share link)
   bindPrintPdf();       // v42 — Junction: print-ready PDF
   bindAiEnhance();
   bindAnimation();

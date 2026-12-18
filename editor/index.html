@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <meta name="theme-color" content="#0d0d0f">
-    <title>Glint v42 · Junction</title>
+    <title>Glint v42.1 · Junction</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -26,7 +26,7 @@
                         <circle cx="46.5" cy="17.5" r="3" fill="#141416"/>
                     </svg>
                 </div>
-                <span>Glint <span style="font-size:13px;font-weight:400;color:var(--text-secondary);">v42 · Junction</span></span>
+                <span>Glint <span style="font-size:13px;font-weight:400;color:var(--text-secondary);">v42.1 · Junction</span></span>
             </div>
             <div class="header-actions">
                 <button type="button" id="ai-credits" class="account-pill" style="display:none;"></button>
@@ -1199,6 +1199,15 @@
             <div class="control-group"><label class="control-label">Redaction Style</label><select class="control-input" id="redact-type"><option value="pixelate">Pixelate</option><option value="blur">Blur</option></select></div>
             <div class="control-group"><label class="control-label">Intensity</label><div class="range-group"><input type="range" class="range-input" id="redact-intensity" min="4" max="40" value="12"><span class="range-value" id="redact-intensity-value">12</span></div></div>
             <button class="btn btn-secondary" style="width:100%;" id="clear-redactions-btn">Clear All Redactions</button>
+            <!-- v42.1 — Leak check (features/leak-check.js): a local scan for keys, emails, card numbers. -->
+            <div class="leak-check" id="leak-check">
+                <div class="leak-head">Leak check</div>
+                <p class="info-text" style="margin:0 0 8px;">Reads the text in your screenshot, in your browser, and looks for API keys, card numbers, emails, phone numbers and IP addresses.</p>
+                <button type="button" class="btn btn-secondary" style="width:100%;" id="leak-check-btn">Check for private info</button>
+                <p class="info-text" id="leak-status" aria-live="polite" style="min-height:14px;"></p>
+                <ul class="leak-list" id="leak-list" aria-label="What the check found" hidden></ul>
+                <button type="button" class="btn btn-primary" style="width:100%;" id="leak-hide-btn" hidden>Hide selected</button>
+            </div>
         </div>
 
         <div class="sidebar-section" data-group="markup">
@@ -1384,6 +1393,7 @@
                     <option value="7d">7 days</option>
                     <option value="30d">30 days</option>
                 </select>
+                <div class="toggle-switch share-leak-toggle" title="Reads the text in what you share, in your browser, and stops if it finds keys, card numbers, emails and the like"><span class="toggle-label">Check for private info first</span><label class="switch"><input type="checkbox" id="share-leak-check" checked><span class="slider"></span></label></div>
                 <button type="button" class="btn btn-primary" style="width:100%;margin-top:10px;" id="share-create-btn">Create link</button>
                 <div class="share-progress" id="share-progress" role="progressbar" aria-label="Upload progress" aria-valuemin="0" aria-valuemax="100" hidden>
                     <div class="share-progress-track"><span id="share-progress-fill"></span></div>
@@ -1502,11 +1512,21 @@
         </div>
 
         <div class="canvas-container" id="drop-zone">
-            <div class="upload-zone" id="upload-zone">
-                <div class="upload-icon">📸</div>
-                <div class="upload-text">
-                    <h3>Drop your screenshot here</h3>
-                    <p>or click to browse • Supports PNG, JPG, WebP</p>
+            <!-- v42.1 — the wrapper stacks the sample row under the upload zone; CSS hides it with the zone. -->
+            <div class="upload-empty" id="upload-empty">
+                <div class="upload-zone" id="upload-zone">
+                    <div class="upload-icon">📸</div>
+                    <div class="upload-text">
+                        <h3>Drop your screenshot here</h3>
+                        <p>or click to browse • Supports PNG, JPG, WebP</p>
+                    </div>
+                </div>
+                <div class="upload-samples" id="upload-samples">
+                    <span class="upload-samples-label" id="upload-samples-label">No screenshot handy? Try a sample</span>
+                    <div class="upload-samples-row" role="group" aria-labelledby="upload-samples-label">
+                        <button type="button" class="upload-sample" data-sample="desktop"><img src="/samples/desktop.webp" alt="" width="1440" height="900" decoding="async"><span>Dashboard</span></button>
+                        <button type="button" class="upload-sample" data-sample="phone"><img src="/samples/phone.webp" alt="" width="780" height="1688" decoding="async"><span>Phone app</span></button>
+                    </div>
                 </div>
             </div>
             <div class="canvas-viewport" id="canvas-viewport">

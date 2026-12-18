@@ -9,8 +9,11 @@ import { refreshBokehUI } from './bokeh-ui.js';
 
 // v28 — load a still image from any source (dataURL / object URL). Shared by the
 // file upload path and the reusable asset library ("set as main image").
-export function loadImageFromSrc(src) {
+// v42.1 — `opts` lets a caller (the sample screenshots) name the undo step,
+// word the toast, and hear how the load ended.
+export function loadImageFromSrc(src, opts = {}) {
   const img = new Image();
+  img.onerror = () => { if (opts.onError) opts.onError(); };
   img.onload = () => {
     clearVideo();          // a still image takes over from any loaded clip
     state.image = img;
@@ -23,9 +26,10 @@ export function loadImageFromSrc(src) {
     el.canvasWrapper.style.display = 'block';
     el.annotationToolbar.style.display = 'flex';
     if (el.zoomControls) el.zoomControls.style.display = 'flex';
-    saveStateToHistory('New screenshot');
+    saveStateToHistory(opts.label || 'New screenshot');
     render();
-    showNotification('Image loaded successfully!', 'success');
+    showNotification(opts.message || 'Image loaded successfully!', 'success');
+    if (opts.onLoad) opts.onLoad(img);
   };
   img.src = src;
 }

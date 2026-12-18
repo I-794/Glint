@@ -41,7 +41,7 @@ function finish(ok) {
   done(ok, value);
 }
 
-function open({ title, message = '', okLabel = 'OK', danger = false, input = null }) {
+function open({ title, message = '', okLabel = 'OK', cancelLabel = 'Cancel', danger = false, input = null }) {
   if (!dlg) build();
   if (settle) finish(false);   // a second ask replaces the first
   dlg.querySelector('.glint-dialog-title').textContent = title;
@@ -58,6 +58,7 @@ function open({ title, message = '', okLabel = 'OK', danger = false, input = nul
   }
   const ok = dlg.querySelector('.glint-dialog-ok');
   ok.textContent = okLabel;
+  dlg.querySelector('.glint-dialog-cancel').textContent = cancelLabel;
   ok.classList.toggle('btn-danger', danger);
   ok.classList.toggle('btn-primary', !danger);
   return new Promise((resolve) => {
@@ -75,8 +76,9 @@ export async function askText(title, { value = '', placeholder = '', okLabel = '
 }
 
 // Resolves to true when confirmed. `danger` styles the button red and puts
-// the starting focus on Cancel, so Enter alone never deletes.
-export async function askConfirm(title, { message = '', okLabel = 'OK', danger = false } = {}) {
-  const { accepted } = await open({ title, message, okLabel, danger });
+// the starting focus on Cancel, so Enter alone never deletes. `cancelLabel`
+// (v42.1) renames the other button when "Cancel" would not say what it does.
+export async function askConfirm(title, { message = '', okLabel = 'OK', cancelLabel = 'Cancel', danger = false } = {}) {
+  const { accepted } = await open({ title, message, okLabel, cancelLabel, danger });
   return accepted;
 }

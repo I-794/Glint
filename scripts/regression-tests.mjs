@@ -18,6 +18,7 @@ import { normalizeTour, resolveTourTargets, tourLinks } from '../src/state/tour-
 import { bokehDefaults, normalizeBokeh, tiltBand, pullEase, lensBlur } from '../src/render/bokeh-core.js';
 import { localProgress } from '../src/state/motion-clock.js';
 import { PAPERS, normalizePrint, trimSize, layoutPrint, effectiveDpi, dpiVerdict } from '../src/render/print-core.js';
+import { findLeaks, groupLines, luhn, scaleLeaks, summarizeLeaks } from '../src/render/leak-core.js';
 import { createHmac, randomBytes } from 'node:crypto';
 import { store as shareStore, memoryStoreEntries } from '../api/_share.js';
 import shareStatusRoute from '../api/_share-status.js';
@@ -1596,6 +1597,93 @@ async function testBillingRoutes() {
   }
 }
 
+// v42.1 — Leak check: detectors over OCR words.
+function testLeakCore() {
+  // Lay a sentence out as OCR words: 8px per character, 16px tall, on its own row.
+  let row = 0;
+  const line = (text, x = 10, sameRow = false) => {
+    if (!sameRow) row += 30;
+    let cx = x;
+    return text.split(' ').map((t) => {
+      const w = { text: t, bbox: { x0: cx, y0: row, x1: cx + t.length * 8, y1: row + 16 } };
+      cx += t.length * 8 + 6;
+      return w;
+    });
+  };
+  const kinds = (text) => findLeaks(line(text)).map((l) => l.kind);
+  // Made-up keys, joined at run time so no secret scanner reads them as real.
+  const fake = (...parts) => parts.join('');
+
+  // Each detector finds its own shape.
+  assert.deepEqual(kinds('Contact ava.lee@northbeam.io for access'), ['email']);
+  assert.deepEqual(kinds(fake('STRIPE_SECRET_KEY=sk', '_live_', '51NxAbCdEfGhIjKlMnOpQrSt')), ['key']);
+  assert.deepEqual(kinds(fake('key: sk', '-proj-', 'abcdEFGH1234ijklMNOP5678qrst')), ['key']);
+  assert.deepEqual(kinds(fake('token gh', 'p_', 'abcdefghijklmnopqrstuvwxyz0123456789')), ['key']);
+  assert.deepEqual(kinds(fake('AK', 'IA', 'IOSFODNN7EXAMPLE us-east-1')), ['key']);
+  assert.deepEqual(kinds(fake('Bearer ey', 'JhbGciOiJIUzI1NiJ9.', 'eyJzdWIiOiIxMjM0NTY3ODkwIn0.', 'dozjgNryP4J3jVmNHl0w5N')), ['key']);
+  assert.deepEqual(kinds('Card 4242 4242 4242 4242 exp 12/27'), ['card']);
+  assert.deepEqual(kinds('Call +1 (415) 555-0132 today'), ['phone']);
+  assert.deepEqual(kinds('Support 415-555-0132'), ['phone']);
+  assert.deepEqual(kinds('Server 203.0.113.42 is up'), ['ip']);
+  assert.deepEqual(kinds('hash 9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08'), ['token']);
+
+  // OCR tends to read an underscore as a space; the prefix still counts.
+  assert.deepEqual(kinds(fake('Secret key sk', ' live ', '51NxAbCdEfGhIjKlMnOpQrSt')), ['key']);
+  assert.deepEqual(kinds(fake('Deploy token gh', 'p ', 'aB3dE5gH7jK9mN1pQ3sT5vW7yZ9bD1fH3jL5')), ['key']);
+  // A shorter random-looking run still counts when its prefix was misread.
+  assert.deepEqual(kinds('value 7hQ2mX9pLr4TzK8vBn3W'), ['token']);
+
+  // Ordinary screenshot text is left alone.
+  assert.deepEqual(kinds('Good morning, Ava. Revenue $98,420 up 12.4% in 2026 · USD v4.18.2 at 10:30'), []);
+  assert.deepEqual(kinds('Chrome 131.0.6778.86 on macOS 14.6.1, build 2026-12-18'), []);
+  assert.deepEqual(kinds('Total 1,234,567.89 and 1234567890123 units'), []);
+  assert.deepEqual(kinds('listening on 127.0.0.1:5173 and 0.0.0.0'), []);
+  assert.deepEqual(kinds('id 550e8400-e29b-41d4-a716-446655440000'), []);
+  assert.deepEqual(kinds('id c9bf9e57-1685-4c89-bafb-ff5af830be8a'), [], 'a UUID is an id, not a secret');
+  assert.deepEqual(kinds('lumen.app/blog/what-we-shipped-in-december-2026-and-why'), [], 'a slug is not a token');
+  assert.deepEqual(kinds('handleOAuth2TokenRefreshV2Callback and getElementsByClassName'), []);
+  assert.deepEqual(kinds('IMG_20261218_134105_HDR.jpg saved'), []);
+  assert.deepEqual(kinds('Order 4242 4242 4242 4243 shipped'), [], 'a number that fails the Luhn check is not a card');
+
+  assert.equal(luhn('4242 4242 4242 4242'), true);
+  assert.equal(luhn('4242424242424243'), false);
+  assert.equal(luhn('0000000000000000'), false, 'all one digit is not a card');
+  assert.equal(luhn('1234'), false);
+
+  // A match that spans words gets one box around all of them, and never the text.
+  const cardWords = line('Card 4242 4242 4242 4242 exp');
+  const [card] = findLeaks(cardWords);
+  assert.deepEqual(Object.keys(card).sort(), ['box', 'kind']);
+  assert.equal(card.box.x, cardWords[1].bbox.x0);
+  assert.equal(card.box.x + card.box.w, cardWords[4].bbox.x1);
+  assert.equal(card.box.h, 16);
+
+  // Two columns on one row are separate runs, so their digits do not join up.
+  const left = line('4242 4242', 10);
+  const right = line('4242 4242', 900, true);
+  assert.equal(groupLines([...left, ...right]).length, 2);
+  assert.deepEqual(findLeaks([...left, ...right]), []);
+
+  // One finding per stretch of text, even when two patterns fit it.
+  assert.equal(findLeaks(line(fake('sk', '-proj-', 'abcdEFGH1234ijklMNOP5678qrstUVWX9012'))).length, 1);
+
+  // Findings come back top to bottom, and bad input is ignored.
+  const two = [...line('mail ava@northbeam.io'), ...line('ip 203.0.113.42')];
+  assert.deepEqual(findLeaks(two.slice().reverse()).map((l) => l.kind), ['email', 'ip']);
+  assert.deepEqual(findLeaks(null), []);
+  assert.deepEqual(findLeaks([{ text: 'a@b.co' }, { text: '', bbox: { x0: 0, y0: 0, x1: 5, y1: 5 } }, { text: 'a@b.co', bbox: { x0: 5, y0: 0, x1: 5, y1: 9 } }]), []);
+
+  // Boxes scale back from an enlarged OCR copy.
+  const scaled = scaleLeaks([{ kind: 'email', box: { x: 20, y: 40, w: 100, h: 30 } }], 0.5);
+  assert.deepEqual(scaled[0].box, { x: 10, y: 20, w: 50, h: 15 });
+  assert.equal(scaleLeaks(scaled, 1), scaled);
+
+  assert.equal(summarizeLeaks([{ kind: 'email' }]), '1 email address');
+  assert.equal(summarizeLeaks([{ kind: 'key' }, { kind: 'key' }, { kind: 'email' }, { kind: 'card' }]),
+    '2 API keys or tokens, 1 card number and 1 email address');
+  assert.equal(summarizeLeaks([]), '');
+}
+
 const tests = [
   testFetchUrlRejectsPrivateHostsBeforeFetch,
   testFetchUrlUsesManualRedirects,
@@ -1625,6 +1713,7 @@ const tests = [
   testTourCoreTargets,
   testBokehTiltAndPull,
   testPrintCoreLayout,
+  testLeakCore,
   testShareCoreIdsAndKeys,
   testShareCoreManifest,
   testSharePlayersInlineCleanly,
