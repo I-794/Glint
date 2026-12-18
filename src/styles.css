@@ -200,6 +200,25 @@ body {
 .upload-text { text-align: center; position: relative; z-index: 1; }
 .upload-text h3 { font-size: 17px; font-weight: 600; margin-bottom: 8px; color: var(--text-primary); letter-spacing: -0.2px; }
 .upload-text p { font-size: 13px; color: var(--text-secondary); }
+/* v42.1 — sample screenshots under the upload zone. Features hide the zone with
+   an inline display:none, and the wrapper follows it. */
+.upload-empty { display: flex; flex-direction: column; align-items: center; gap: 16px; max-width: 100%; }
+.upload-empty:has(> .upload-zone[style*="display: none"]),
+.upload-empty:has(> .upload-zone[style*="display:none"]) { display: none; }
+.upload-samples { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.upload-samples-label { font-size: 12px; color: var(--text-secondary); }
+.upload-samples-row { display: flex; gap: 10px; }
+.upload-sample {
+    display: flex; align-items: center; gap: 10px; padding: 6px 14px 6px 6px;
+    border: 1px solid var(--border-color); border-radius: var(--radius-md);
+    background: var(--bg-secondary); color: var(--text-primary);
+    font: 500 13px var(--font-sans); cursor: pointer;
+    transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+.upload-sample:hover { border-color: var(--accent-line); background: var(--bg-tertiary); }
+.upload-sample:focus-visible { outline: 2px solid var(--accent-line); outline-offset: 2px; }
+.upload-sample:disabled { opacity: 0.6; cursor: progress; }
+.upload-sample img { width: 56px; height: 36px; object-fit: cover; object-position: top center; border-radius: 4px; background: var(--bg-tertiary); }
 
 /* ─── Controls ─── */
 .control-group { margin-bottom: 16px; }
@@ -1536,6 +1555,7 @@ button.account-pill:focus-visible { outline: 2px solid var(--accent-line); outli
 
 @media (max-width: 1024px) {
     .upload-zone { width: 100%; max-width: 600px; height: auto; aspect-ratio: 3 / 2; min-height: 240px; }
+    .upload-empty { width: 100%; }
 }
 
 /* ─── Touch Devices ─── */
@@ -2090,6 +2110,15 @@ button.account-pill:focus-visible { outline: 2px solid var(--accent-line); outli
 .compare-thumb-row .btn { padding: 6px 10px; font-size: 12px; }
 
 /* v41 — Share links panel */
+/* v42.1 — Leak check (Privacy Tools) */
+.leak-check { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border-color); }
+.leak-head { font-size: 12px; font-weight: 600; color: var(--text-primary); margin-bottom: 6px; }
+.leak-list { list-style: none; margin: 8px 0 10px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.leak-list label { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 4px 8px; padding: 8px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: var(--bg-tertiary); cursor: pointer; }
+.leak-list input { accent-color: var(--accent-primary); margin: 0; }
+.leak-kind { font-size: 12px; color: var(--text-primary); }
+.leak-crop { grid-column: 1 / -1; max-width: 100%; border-radius: 3px; }
+.share-leak-toggle { margin: 12px 0 0; }
 .share-kind { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; padding: 2px; margin: 4px 0 12px; border-radius: var(--radius-sm); background: var(--bg-tertiary); border: 1px solid var(--border-color); }
 .share-kind-btn { grid-column: span 2; }
 .share-kind-btn[data-kind="roll"], .share-kind-btn[data-kind="pins"] { grid-column: span 3; }   /* v42 — second row */

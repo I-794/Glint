@@ -45,6 +45,8 @@ import { flipLightDark, turnOffLightDark, makeLightDarkPair, openLightDark } fro
 import { openCurves, resetCurves } from './curves-ui.js';
 import { saveLook, copyLookCode, pasteLookCode, importLookFile } from './looks.js';
 import { toggleFloatingToolbar, isFloatingToolbarEnabled } from './floating-toolbar.js';
+import { loadSample } from './samples.js';   // v42.1
+import { runLeakCheck } from './leak-check.js';   // v42.1
 
 let commands = [];
 
@@ -69,7 +71,7 @@ function groupFor(id) {
   if (id.startsWith('tool-') || id.startsWith('clear-')) return 'Tools';
   if (id.startsWith('video') || id.startsWith('anim') || id === 'export-gif' ||
       id === 'screen-record' || id === 'auto-zoom-toggle') return 'Motion';
-  if (id.startsWith('export') || id === 'copy-clipboard' || id === 'load-url' ||
+  if (id.startsWith('export') || id === 'copy-clipboard' || id.startsWith('load-') ||
       id.startsWith('share') || id === 'generate-qr' || id.startsWith('mode-') ||
       id.startsWith('tour-') || id === 'code-studio' || id.startsWith('merge-') || id.startsWith('roll-') || id === 'compare-export-html') return 'File';
   if (id === 'undo' || id === 'redo' || id === 'duplicate-selection' || id === 'select-all-objects' ||
@@ -93,6 +95,10 @@ export function registerCommands() {
     { id: 'export-print-pdf', label: 'Export print PDF',      icon: '🖨', run: () => import('./print-pdf.js').then((m) => m.exportPrintPdf()), when: () => !!state.image },
     { id: 'copy-clipboard',   label: 'Copy to Clipboard',     icon: '📋', run: copyToClipboard },
     { id: 'load-url',         label: 'Load from URL',         icon: '🔗', run: focusUrlLoad },
+    // v42.1 — sample screenshots, and the Leak check
+    { id: 'load-sample-desktop', label: 'Load a sample screenshot: Dashboard', icon: '🖼', run: () => loadSample('desktop', { from: 'palette' }) },
+    { id: 'load-sample-phone',   label: 'Load a sample screenshot: Phone app', icon: '🖼', run: () => loadSample('phone', { from: 'palette' }) },
+    { id: 'tool-leak-check',  label: 'Check for private info (Leak check)', icon: '🛡', run: () => runLeakCheck(), when: () => !!state.image },
     { id: 'code-studio',      label: 'Open Code Snippet Studio', icon: '</>', run: openCodeStudio },
     { id: 'campaign-generate', label: 'Generate Campaign',     icon: '📦', group: groupFor('campaign-generate'),
       run: () => import('./campaign-generator.js').then(m => m.generateCampaign({ name: 'Campaign', includeAppStore: true })),

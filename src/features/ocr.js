@@ -3,6 +3,7 @@ import { showNotification } from '../ui/notification.js';
 
 let busy = false;
 let worker = null;
+let progressSink = null;   // v42.1 — set by recognizeWords() for the length of one call
 
 function setStatus(text) {
   const status = document.getElementById('ocr-status');
@@ -31,6 +32,7 @@ async function getWorker() {
     logger: (m) => {
       if (m.status && typeof m.progress === 'number') {
         setStatus(`${m.status} ${Math.round(m.progress * 100)}%`);
+        if (progressSink) { try { progressSink(m.status, m.progress); } catch (e) { /* a listener must not break OCR */ } }
       }
     }
   });
@@ -85,9 +87,16 @@ export function bindOcr() {
 // the in-panel OCR path only uses data.text). Used by the AI Screenshot Editor
 // to locate text regions for targeted inpainting. Coordinates are in the source
 // image's pixel space (bbox: {x0,y0,x1,y1}).
-export async function recognizeWords(source) {
-  const w = await getWorker();
-  const { data } = await w.recognize(source);
+// v42.1 — `onProgress(status, fraction)` reports the engine loading and reading.
+export async function recognizeWords(source, { onProgress } = {}) {
+  progressSink = onProgress || null;
+  let data;
+  try {
+    const w = await getWorker();
+    ({ data } = await w.recognize(source));
+  } finally {
+    progressSink = null;
+  }
   return (data.words || []).map(word => ({
     text: word.text || '',
     bbox: word.bbox || { x0: 0, y0: 0, x1: 0, y1: 0 },
